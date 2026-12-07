@@ -1,5 +1,5 @@
 """Download candidate food photos from Wikimedia Commons (free licenses) for review."""
-import json, os, sys, time, urllib.parse, urllib.request
+import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 UA = {"User-Agent": "CampusBiteStudentProject/1.0 (github.com/dorenodoren-dev/MyCampusBite)"}
 Q = json.load(open(sys.argv[1]))
@@ -8,10 +8,16 @@ PER = int(sys.argv[3]) if len(sys.argv) > 3 else 4
 os.makedirs(OUT, exist_ok=True)
 meta = {}
 
-def get(url):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read()
+def get(url, tries=6):
+    for t in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and t < tries - 1:
+                time.sleep(15 * (t + 1)); continue
+            raise
 
 for key, query in Q.items():
     params = {
@@ -42,7 +48,7 @@ for key, query in Q.items():
             print("dl err", name, e); n -= 1; continue
         artist = em.get("Artist", {}).get("value", "")
         meta[name] = {"title": p["title"], "page": ii.get("descriptionurl"), "license": lic, "artist": artist}
-        time.sleep(0.3)
+        time.sleep(2.5)
         if n >= PER: break
     print(key, n)
 json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"), indent=1, ensure_ascii=False)
