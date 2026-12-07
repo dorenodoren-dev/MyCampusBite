@@ -143,10 +143,12 @@ fun CartScreen(vm: AppViewModel, onBack: () -> Unit, onPromo: () -> Unit, onChec
             KV("Subtotal", tg(vm.subtotal))
             if (vm.discount > 0) KV("Promo ${vm.promo?.code}", tg(-vm.discount), vColor = c.success)
             KV("Service fee", "0 ₸")
+            if (vm.deliveryFee > 0) KV("Delivery fee", tg(vm.deliveryFee))
             Sep()
             KV("Total", tg(vm.total), big = true)
         }
-        Note(Icons.Outlined.Place, "Pickup at ${ct.name}, ${ct.counter}. Ready in about ${ct.minutes} min after payment.")
+        if (ct.restaurant) Note(Icons.Outlined.Place, "Delivery to {0}".replace("{0}", vm.address))
+        else Note(Icons.Outlined.Place, "Pickup at ${ct.name}, ${ct.counter}. Ready in about ${ct.minutes} min after payment.")
     }
 }
 
@@ -192,6 +194,12 @@ fun CheckoutScreen(vm: AppViewModel, onBack: () -> Unit, onPayment: () -> Unit, 
     var fullTapped by remember { mutableStateOf<String?>(null) }
     val pm = vm.payments.first { it.id == vm.paymentId }
     Screen("Checkout", onBack, footer = { CbButton("Pay", onPay, BtnKind.Accent, tg(vm.total)) }) {
+        if (ct.restaurant) {
+            T("Delivery address", CbType.Title)
+            CbField(vm.address, { vm.saveAddress(it) }, "Street, house, flat", Icons.Outlined.Place)
+            CbField(vm.courierNote, { vm.courierNote = it }, "Comment for the courier, e.g. call at the gate")
+            ListGroup { RowItem("${ct.name} · ${ct.cuisine}", "Delivery in {0}".replace("{0}", ct.eta), leading = { IconBox(Icons.Outlined.ShoppingBag) }, trailing = null) }
+        } else {
         T("Pickup place", CbType.Title)
         ListGroup {
             RowItem("${ct.name}, ${ct.counter}", ct.place, leading = { IconBox(Icons.Outlined.Place) }, trailing = null)
@@ -206,6 +214,7 @@ fun CheckoutScreen(vm: AppViewModel, onBack: () -> Unit, onPayment: () -> Unit, 
         val full = slots.firstOrNull { it.second }?.first
         if (fullTapped != null) SoftBanner(c.errorSoft) { androidx.compose.material3.Icon(Icons.Outlined.ErrorOutline, null, tint = c.error); T("$fullTapped is fully booked. The kitchen can’t take more orders for this time.", CbType.BodyS, c.error, Modifier.weight(1f)) }
         else if (full != null) T("$full is fully booked", CbType.BodyS, c.textSecondary)
+        }
         T("Payment", CbType.Title)
         ListGroup {
             RowItem(pm.label, "Tap to change", leading = { IconBox(Icons.Outlined.CreditCard) }, onClick = onPayment)
@@ -217,15 +226,16 @@ fun CheckoutScreen(vm: AppViewModel, onBack: () -> Unit, onPayment: () -> Unit, 
                 })
         }
         CbCard(spacing = 8.dp) {
-            KV("Pickup", "${ct.name}, ${vm.pickupSlot}")
+            if (ct.restaurant) KV("Delivery", ct.eta) else KV("Pickup", "${ct.name}, ${vm.pickupSlot}")
             KV("Meals", tg(vm.subtotal))
+            if (vm.deliveryFee > 0) KV("Delivery fee", tg(vm.deliveryFee))
             if (vm.discount > 0) KV("Promo ${vm.promo?.code}", tg(-vm.discount), vColor = c.success)
             if (vm.bonusApplied > 0) KV("Bonus points", tg(-vm.bonusApplied), vColor = c.success)
             Sep()
             KV("Total", tg(vm.total), big = true)
             T("You will earn ${vm.total * 5 / 100} bonus points", CbType.BodyS, c.success)
         }
-        T("Eating with friends? Turn this into a group order", CbType.Title, c.link, Modifier.clickableNoIndication(onGroup))
+        if (!ct.restaurant) T("Eating with friends? Turn this into a group order", CbType.Title, c.link, Modifier.clickableNoIndication(onGroup))
     }
 }
 
@@ -315,11 +325,13 @@ fun OrderConfirmedScreen(vm: AppViewModel, orderId: Int, onTrack: () -> Unit, on
             HeroIcon(Icons.Outlined.Check, c.successSoft, c.success, 80.dp)
             T("Order #${o.id} is confirmed", CbType.DisplayS, align = TextAlign.Center)
             T("We will notify you when it is ready", CbType.Body, c.textSecondary, align = TextAlign.Center)
-            QrCode("campusbite:order:${o.id}", 170.dp)
-            T("Show at ${ct?.counter}", CbType.Caption, c.textSecondary)
+            if (!o.delivery) {
+                QrCode("campusbite:order:${o.id}", 170.dp)
+                T("Show at ${ct?.counter}", CbType.Caption, c.textSecondary)
+            }
         }
         CbCard(spacing = 8.dp) {
-            KV("Pickup", "${ct?.name}, ${o.pickup}")
+            if (o.delivery) { KV("Delivery", o.pickup); KV("Delivery address", o.address ?: "") } else KV("Pickup", "${ct?.name}, ${o.pickup}")
             KV("Paid with", o.payment)
             if (o.bonusEarned > 0) KV("Bonus earned", "+${o.bonusEarned} pts", vColor = c.success)
             KV("Total", tg(o.total), big = true)

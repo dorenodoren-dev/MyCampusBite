@@ -60,6 +60,7 @@ import kz.campusbite.app.ui.theme.CbType
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        kz.campusbite.app.ui.I18n.load(this)
         setContent {
             val vm: AppViewModel = viewModel()
             val dark = vm.darkMode
@@ -118,9 +119,11 @@ fun App(vm: AppViewModel) {
                         onGroup = { nav.navigate(if (vm.group != null && vm.group?.stage != kz.campusbite.app.data.GroupStage.DONE) "group/cart" else "group/intro") },
                         onFavourites = { nav.navigate("favourites") }, onCart = { nav.navigate("cart") },
                         onCategory = { nav.navigate("category/${android.net.Uri.encode(it)}") }, onJoin = { nav.navigate("group/join") },
+                        onRestaurants = { nav.navigate("restaurants") },
                     )
                 }
                 composable("category/{label}") { e -> CategoryScreen(vm, e.arguments?.getString("label") ?: "", back) { nav.navigate("meal/$it") } }
+                composable("restaurants") { RestaurantsScreen(vm, back) { nav.navigate("menu/$it") } }
                 composable("search") { SearchScreen(vm, back) { nav.navigate("meal/$it") } }
                 composable("canteens") { CanteensScreen(vm, back, { nav.navigate("menu/$it") }, { nav.navigate("uni") }) }
                 composable("menu/{id}") { e ->

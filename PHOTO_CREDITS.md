@@ -42,3 +42,7 @@ Food photos come from Wikimedia Commons under free licenses. Cropped and resized
 - **shorpa**: [File:Yerevan, Lamb and mutton curry, Armenian cuisine, Armenia.jpg](https://commons.wikimedia.org/wiki/File:Yerevan,_Lamb_and_mutton_curry,_Armenian_cuisine,_Armenia.jpg) by Vyacheslav Argenberg, CC BY 4.0
 - **syrniki**: [File:Syrniki6.jpg](https://commons.wikimedia.org/wiki/File:Syrniki6.jpg) by Tatyana Morozyuk, color processing by Off-shell, CC BY-SA 3.0
 - **tea**: [File:A cup of black tea from Srimangal Bangladesh.jpg](https://commons.wikimedia.org/wiki/File:A_cup_of_black_tea_from_Srimangal_Bangladesh.jpg) by Sm faysal, CC BY-SA 4.0
+- **uni_iitu**: [File:International Information Technology University in Almaty.jpg](https://commons.wikimedia.org/wiki/File:International_Information_Technology_University_in_Almaty.jpg) by МаратД, CC BY-SA 4.0
+- **uni_kaznu**: [File:Al-Farabi KazNU rektorat.jpg](https://commons.wikimedia.org/wiki/File:Al-Farabi_KazNU_rektorat.jpg) by https://www.kaznu.kz/, CC BY-SA 4.0
+- **uni_nu**: [File:Nazarbayev University 2.jpg](https://commons.wikimedia.org/wiki/File:Nazarbayev_University_2.jpg) by Dinononozavr1, CC BY-SA 4.0
+- **uni_sdu**: [File:Sdu night.jpg](https://commons.wikimedia.org/wiki/File:Sdu_night.jpg) by Tunceribrahim, CC0

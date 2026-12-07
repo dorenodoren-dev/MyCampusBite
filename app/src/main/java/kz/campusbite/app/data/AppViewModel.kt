@@ -71,7 +71,10 @@ data class Order(
     val shares: List<Share> = emptyList(),
     val table: String? = null,
     val bonusEarned: Int = 0,
+    val deliveryFee: Int = 0,
+    val address: String? = null,
 ) {
+    val delivery: Boolean get() = address != null
     val active: Boolean get() = status == OrderStatus.RECEIVED || status == OrderStatus.COOKING || status == OrderStatus.READY
     val itemCount: Int get() = lines.sumOf { it.qty }
 }
@@ -171,6 +174,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var darkMode by mutableStateOf(prefs.getBoolean("dark", false))
         private set
+    var language by mutableStateOf(prefs.getString("lang", "en") ?: "en")
+        private set
     var notificationsOn by mutableStateOf(prefs.getBoolean("notif", true))
         private set
     var bonus by mutableIntStateOf(prefs.getInt("bonus", 350))
@@ -188,6 +193,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var paymentId by mutableStateOf("kaspi")
     var useBonus by mutableStateOf(false)
     var table by mutableStateOf<String?>(null)
+    var address by mutableStateOf(prefs.getString("address", "Al-Farabi ave 71, KazNU dorm 7") ?: "")
+    var courierNote by mutableStateOf("")
+    fun saveAddress(a: String) { address = a; prefs.edit().putString("address", a).apply() }
+    val cartIsDelivery: Boolean get() = Catalog.canteen(cartCanteenId ?: "")?.restaurant == true
+    val deliveryFee: Int get() = if (cartIsDelivery) Catalog.canteen(cartCanteenId ?: "")?.deliveryFee ?: 0 else 0
     var lastOrderId by mutableStateOf<Int?>(null)
         private set
     var pendingCode by mutableStateOf<String?>(null)
@@ -219,6 +229,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var groupJob: Job? = null
 
     init {
+        kz.campusbite.app.ui.I18n.lang = language
         createChannel()
         seed()
     }
@@ -261,6 +272,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         userName = name.trim(); studentGroup = grp.trim(); phone = ph.trim()
         prefs.edit().putString("name", userName).putString("group", studentGroup).putString("phone", phone).apply()
     }
+    fun setLanguage(l: String) { language = l; kz.campusbite.app.ui.I18n.lang = l; prefs.edit().putString("lang", l).apply() }
     fun setDark(on: Boolean) { darkMode = on; prefs.edit().putBoolean("dark", on).apply() }
     fun setNotifications(on: Boolean) { notificationsOn = on; prefs.edit().putBoolean("notif", on).apply() }
     fun toggleFilter(f: String) {
@@ -301,7 +313,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val subtotal get() = cart.sumOf { it.total }
     val discount get() = promo?.discount(subtotal) ?: 0
     val bonusApplied get() = if (useBonus) minOf(bonus, (subtotal - discount).coerceAtLeast(0)) else 0
-    val total get() = (subtotal - discount - bonusApplied).coerceAtLeast(0)
+    val total get() = (subtotal - discount - bonusApplied).coerceAtLeast(0) + deliveryFee
 
     fun applyPromo(code: String): String? {
         val p = promos.firstOrNull { it.code.equals(code.trim(), ignoreCase = true) } ?: return "This code doesn’t exist or has expired"
@@ -329,7 +341,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             id = id, canteenId = c, lines = cart.toList(), subtotal = subtotal, discount = discount, bonusUsed = bonusApplied,
             total = total, pickup = pickupSlot ?: slots().first().first, payment = pm.label, status = OrderStatus.RECEIVED,
             placedAt = LocalTime.now().format(timeFmt), date = "Today", table = table, bonusEarned = earned,
-        )
+            deliveryFee = deliveryFee, address = if (cartIsDelivery) address else null,
+        ).let { if (it.delivery) it.copy(pickup = Catalog.canteen(c)?.eta ?: "40 min") else it }
         orders.add(0, o)
         cart.clear(); cartCanteenId = null; promo = null; useBonus = false; pickupSlot = null; table = null
         lastOrderId = id
@@ -343,8 +356,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             delay(14000); setStatus(id, OrderStatus.READY)
             val o = order(id) ?: return@launch
             val c = Catalog.canteen(o.canteenId)
-            notify("Order #$id is ready", "Pick it up at ${c?.name}, ${c?.counter}. Show your QR code.")
-            addAlert("Order #$id is ready", "Pick it up at ${c?.name}, ${c?.counter}.", AlertKind.ORDER)
+            if (o.delivery) {
+                notify("Order #$id: the courier is on the way", "Erlan picked up your order from ${c?.name}. About 15 min.")
+                addAlert("Order #$id: the courier is on the way", "Erlan picked up your order from ${c?.name}.", AlertKind.ORDER)
+                delay(20000)
+                if (order(id)?.status == OrderStatus.READY) { markPickedUp(id); addAlert("Order #$id delivered", "Enjoy your meal!", AlertKind.ORDER) }
+            } else {
+                notify("Order #$id is ready", "Pick it up at ${c?.name}, ${c?.counter}. Show your QR code.")
+                addAlert("Order #$id is ready", "Pick it up at ${c?.name}, ${c?.counter}.", AlertKind.ORDER)
+            }
         }
     }
     private fun setStatus(id: Int, s: OrderStatus) {
@@ -561,8 +581,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val pi = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(ctx, "orders")
             .setSmallIcon(R.drawable.ic_stat_bite)
-            .setContentTitle(title).setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setContentTitle(kz.campusbite.app.ui.I18n.tr(title)).setContentText(kz.campusbite.app.ui.I18n.tr(body))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(kz.campusbite.app.ui.I18n.tr(body)))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true).setContentIntent(pi).build()
         try { NotificationManagerCompat.from(ctx).notify(Random.nextInt(100000), n) } catch (_: SecurityException) { }

@@ -12,6 +12,9 @@ Every push to `main` builds a new APK with GitHub Actions (`.github/workflows/bu
 
 ## Features
 
+- Three languages: English, Kazakh, Russian (switch in Settings or on the first screen)
+- Almaty restaurants with delivery (TAU Uzbechka, Marmaris, Navat, Del Papa, Kishmish, Coffee Boom — demo menus), courier tracking
+- Real photos of KazNU, NU, SDU and IITU
 - High-quality food photos (Wikimedia Commons, see PHOTO_CREDITS.md), desserts section, deal of the day, categories, ratings, nutrition, reviews, food stats and achievements
 - Onboarding, university choice (KazNU, NU, SDU, IITU), sign in with an email code
 - Home with canteens, promo, popular meals, active order card

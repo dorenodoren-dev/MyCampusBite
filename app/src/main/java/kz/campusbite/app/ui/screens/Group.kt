@@ -164,12 +164,12 @@ fun GroupSetupScreen(vm: AppViewModel, onBack: () -> Unit, onCreated: () -> Unit
 private fun copy(ctx: Context, text: String) {
     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     cm.setPrimaryClip(ClipData.newPlainText("CampusBite group link", text))
-    Toast.makeText(ctx, "Link copied", Toast.LENGTH_SHORT).show()
+    Toast.makeText(ctx, kz.campusbite.app.ui.tr("Link copied"), Toast.LENGTH_SHORT).show()
 }
 
 private fun share(ctx: Context, title: String, text: String) {
-    val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-    ctx.startActivity(Intent.createChooser(i, title))
+    val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, kz.campusbite.app.ui.tr(text))
+    ctx.startActivity(Intent.createChooser(i, kz.campusbite.app.ui.tr(title)))
 }
 
 @Composable

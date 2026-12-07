@@ -197,10 +197,12 @@ fun MyUniversityScreen(vm: AppViewModel, onBack: () -> Unit, onChange: () -> Uni
     val c = cb()
     val u = vm.university
     Screen("My university", onBack, footer = { CbButton("Change university", onChange, BtnKind.Secondary) }) {
-        CbCard {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HeroIcon(Icons.Outlined.School, c.accentSoft, c.accent, 56.dp)
-                Column(Modifier.weight(1f)) { T(u.name, CbType.Title); T("${u.city} · ${u.students}", CbType.BodyS, c.textSecondary) }
+        Box(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(20.dp))) {
+            FoodImage(u.photo, Modifier.fillMaxSize(), 0.dp)
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC1F2A44)))))
+            Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+                T(u.name, CbType.DisplayS, Color.White)
+                Row { T(u.city, CbType.BodyS, Color.White); T(" · ", CbType.BodyS, Color.White); T(u.students, CbType.BodyS, Color.White) }
             }
         }
         T("Canteens", CbType.Title)
@@ -264,13 +266,28 @@ fun PreferencesScreen(vm: AppViewModel, onBack: () -> Unit) {
 @Composable
 fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     val c = cb()
+    var pickLang by remember { mutableStateOf(false) }
     Screen("Settings", onBack) {
         ListGroup {
             RowItem("Order notifications", "When the order is ready, codes", leading = { IconBox(Icons.Outlined.Notifications) }, trailing = { Toggle(vm.notificationsOn) { vm.setNotifications(it) } }); Sep()
             RowItem("Dark theme", "Easier on the eyes in the evening", leading = { IconBox(Icons.Outlined.DarkMode) }, trailing = { Toggle(vm.darkMode) { vm.setDark(it) } }); Sep()
-            RowItem("Language", "English", leading = { IconBox(Icons.Outlined.Language) }, trailing = { T("EN", CbType.Title, c.textSecondary) })
+            RowItem("Language", kz.campusbite.app.ui.I18n.languages.first { it.first == vm.language }.second, leading = { IconBox(Icons.Outlined.Language) }, trailing = { T(vm.language.uppercase(), CbType.Title, c.textSecondary) }, onClick = { pickLang = true })
         }
-        Note(Icons.Outlined.Language, "Kazakh and Russian are coming in the next version.")
+        if (pickLang) AlertDialog(
+            onDismissRequest = { pickLang = false },
+            title = { T("Language", CbType.DisplayS) },
+            text = {
+                Column {
+                    kz.campusbite.app.ui.I18n.languages.forEach { (code, name) ->
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { vm.setLanguage(code); pickLang = false }.padding(vertical = 12.dp, horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            kz.campusbite.app.ui.Radio(vm.language == code); T(name, CbType.Title)
+                        }
+                    }
+                }
+            },
+            confirmButton = {}, containerColor = c.surface,
+        )
         CbCard(spacing = 6.dp) {
             KV("Version", "1.0 (1)")
             KV("Data", "Stored on this phone")

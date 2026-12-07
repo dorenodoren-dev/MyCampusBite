@@ -68,6 +68,7 @@ import kz.campusbite.app.ui.Screen
 import kz.campusbite.app.ui.Sep
 import kz.campusbite.app.ui.T
 import kz.campusbite.app.ui.cb
+import kz.campusbite.app.ui.tr
 import kz.campusbite.app.ui.theme.CbType
 
 @Composable
@@ -138,6 +139,11 @@ fun OnboardingScreen(vm: AppViewModel, done: () -> Unit) {
     val state = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().background(c.bg)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            kz.campusbite.app.ui.I18n.languages.forEach { (code, name) ->
+                kz.campusbite.app.ui.Pill(name, vm.language == code, { vm.setLanguage(code) })
+            }
+        }
         HorizontalPager(state, Modifier.weight(1f)) { i ->
             val p = pages[i]
             Column {
@@ -178,10 +184,11 @@ fun UniversityScreen(vm: AppViewModel, onBack: (() -> Unit)?, onPick: () -> Unit
         ListGroup {
             list.forEachIndexed { i, u ->
                 RowItem(
-                    u.short + " · " + u.city, u.name,
+                    u.short + " · " + tr(u.city), u.name,
                     leading = {
-                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(if (u.id == vm.universityId) c.accent else c.accentSoft), contentAlignment = Alignment.Center) {
-                            T(u.short.take(2), CbType.Title, Color(0xFF1C2740))
+                        Box {
+                            FoodImage(u.photo, Modifier.size(56.dp), 14.dp)
+                            if (u.id == vm.universityId) Box(Modifier.align(Alignment.BottomEnd).size(18.dp).clip(CircleShape).background(c.accent), contentAlignment = Alignment.Center) { T("✓", CbType.Caption, Color(0xFF1C2740)) }
                         }
                     },
                     onClick = { vm.selectUniversity(u.id); onPick() },
@@ -203,13 +210,12 @@ fun UniversityDetails(vm: AppViewModel, id: String, onBack: () -> Unit, onChoose
     val u = Catalog.university(id)
     val cs = Catalog.canteensOf(id)
     Screen(u.short, onBack, footer = { CbButton("Choose ${u.short}", { vm.selectUniversity(id); onChoose() }, BtnKind.Accent) }) {
-        CbCard(spacing = 6.dp) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HeroIcon(Icons.Outlined.School, c.accentSoft, c.accent, 56.dp)
-                Column(Modifier.weight(1f)) {
-                    T(u.name, CbType.Title)
-                    T("${u.city} · ${u.students}", CbType.BodyS, c.textSecondary)
-                }
+        Box(Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(20.dp))) {
+            FoodImage(u.photo, Modifier.fillMaxSize(), 0.dp)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC1F2A44)))))
+            Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+                T(u.name, CbType.DisplayS, Color.White)
+                Row { T(u.city, CbType.BodyS, Color.White); T(" · ", CbType.BodyS, Color.White); T(u.students, CbType.BodyS, Color.White) }
             }
         }
         T("Canteens on campus", CbType.Title)
@@ -245,7 +251,7 @@ fun SignInScreen(vm: AppViewModel, onBack: (() -> Unit)?, onChangeUni: () -> Uni
         T("We will send a 4-digit code to your email. No password needed.", CbType.Body, c.textSecondary)
         CbCard(onClick = onChangeUni) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HeroIcon(Icons.Outlined.School, c.accentSoft, c.accent, 44.dp)
+                FoodImage(u.photo, Modifier.size(52.dp), 12.dp)
                 Column(Modifier.weight(1f)) { T(u.short, CbType.Title); T(u.name, CbType.BodyS, c.textSecondary) }
                 T("Change", CbType.Title, c.link)
             }

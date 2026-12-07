@@ -201,7 +201,7 @@ private fun Countdown(until: java.time.LocalTime): String {
 fun HomeScreen(
     vm: AppViewModel, onSearch: () -> Unit, onAlerts: () -> Unit, onCanteens: () -> Unit, onCanteen: (String) -> Unit,
     onMeal: (String) -> Unit, onTrack: (Int) -> Unit, onGroup: () -> Unit, onFavourites: () -> Unit, onCart: () -> Unit,
-    onCategory: (String) -> Unit = {}, onJoin: () -> Unit = {},
+    onCategory: (String) -> Unit = {}, onJoin: () -> Unit = {}, onRestaurants: () -> Unit = {},
 ) {
     val c = cb()
     var pending by remember { mutableStateOf<CartLine?>(null) }
@@ -315,6 +315,11 @@ fun HomeScreen(
                 }
             }
 
+            SectionHeader("Restaurants in Almaty", "See all", onRestaurants)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Catalog.restaurants.forEach { r -> RestaurantCard(r, Modifier.width(240.dp)) { onCanteen(r.id) } }
+            }
+
             SectionHeader("Popular today", "Saved", onFavourites)
             ListGroup {
                 popular.forEachIndexed { i, m ->
@@ -348,6 +353,41 @@ fun HomeScreen(
         }
     }
     CartConflict(vm, pending, { pending = null }, { pending = null })
+}
+
+// ---------- restaurants ----------
+@Composable
+fun RestaurantCard(r: kz.campusbite.app.data.Canteen, modifier: Modifier = Modifier.fillMaxWidth(), onClick: () -> Unit) {
+    val c = cb()
+    Column(modifier.clip(RoundedCornerShape(18.dp)).background(c.surface).clickable(onClick = onClick)) {
+        Box {
+            FoodImage(r.cover, Modifier.fillMaxWidth().height(130.dp), 0.dp)
+            Box(Modifier.padding(8.dp)) { StatusChip("Delivery · ${r.eta}", ChipKind.Success) }
+        }
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                T(r.name, CbType.Title, modifier = Modifier.weight(1f))
+                Icon(Icons.Filled.Star, null, tint = c.accent, modifier = Modifier.size(15.dp)); T(" ${r.rating}", CbType.Title)
+            }
+            Row { T(r.cuisine, CbType.BodyS, c.textSecondary); T(" · " + r.place + " · ", CbType.BodyS, c.textSecondary, maxLines = 1); T("Delivery fee {0}".replace("{0}", tg(r.deliveryFee)), CbType.BodyS, c.textSecondary, maxLines = 1) }
+        }
+    }
+}
+
+@Composable
+fun RestaurantsScreen(vm: AppViewModel, onBack: () -> Unit, onOpen: (String) -> Unit) {
+    val c = cb()
+    var cuisine by rememberSaveable { mutableStateOf("All cuisines") }
+    val all = Catalog.restaurants
+    val shown = if (cuisine == "All cuisines") all else all.filter { it.cuisine == cuisine }
+    Screen("Restaurants in Almaty", onBack) {
+        T("Delivery to {0}".replace("{0}", vm.address), CbType.BodyS, c.textSecondary)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            (listOf("All cuisines") + all.map { it.cuisine }.distinct()).forEach { k -> Pill(k, cuisine == k, { cuisine = k }) }
+        }
+        shown.forEach { r -> RestaurantCard(r) { onOpen(r.id) } }
+        kz.campusbite.app.ui.Note(Icons.Outlined.Schedule, "Demo menus: prices and dishes are examples, not the real menu.")
+    }
 }
 
 // ---------- category ----------
@@ -468,13 +508,20 @@ fun MenuScreen(vm: AppViewModel, canteenId: String, onBack: () -> Unit, onMeal: 
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     T(ct.name, CbType.DisplayS)
-                    T("${ct.place}, ${vm.university.short}", CbType.BodyS, c.textSecondary)
+                    if (ct.restaurant) Row { T(ct.cuisine, CbType.BodyS, c.textSecondary); T(" · ${ct.place}, Almaty", CbType.BodyS, c.textSecondary) }
+                    else T("${ct.place}, ${vm.university.short}", CbType.BodyS, c.textSecondary)
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                         Column { T("★ ${ct.rating}", CbType.Title); T("rating", CbType.BodyS, c.textSecondary) }
-                        Column { T("${ct.minutes} min", CbType.Title); T("pickup", CbType.BodyS, c.textSecondary) }
-                        Column { T("Open", CbType.Title, c.success); T("until ${ct.openUntil}", CbType.BodyS, c.textSecondary) }
+                        if (ct.restaurant) {
+                            Column { T(ct.eta, CbType.Title); T("delivery", CbType.BodyS, c.textSecondary) }
+                            Column { T(tg(ct.deliveryFee), CbType.Title); T("Delivery fee", CbType.BodyS, c.textSecondary) }
+                        } else {
+                            Column { T("{0} min".replace("{0}", "${ct.minutes}"), CbType.Title); T("pickup", CbType.BodyS, c.textSecondary) }
+                            Column { T("Open", CbType.Title, c.success); T("until {0}".replace("{0}", ct.openUntil), CbType.BodyS, c.textSecondary) }
+                        }
                     }
+                    if (ct.restaurant) T("Demo menu: prices are examples.", CbType.Caption, c.textSecondary)
                 }
                 if (inGroup) {
                     SoftBanner(c.primary) {

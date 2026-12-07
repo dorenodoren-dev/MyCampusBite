@@ -79,7 +79,7 @@ fun T(
     maxLines: Int = Int.MAX_VALUE,
     strike: Boolean = false,
 ) = Text(
-    text, modifier = modifier, style = style, color = color, textAlign = align, maxLines = maxLines,
+    I18n.tr(text), modifier = modifier, style = style, color = color, textAlign = align, maxLines = maxLines,
     overflow = TextOverflow.Ellipsis, textDecoration = if (strike) TextDecoration.LineThrough else null,
 )
 

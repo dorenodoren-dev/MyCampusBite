@@ -76,8 +76,8 @@ import kz.campusbite.app.ui.theme.CbType
 
 private fun chipFor(o: Order): Pair<String, ChipKind> = when (o.status) {
     OrderStatus.RECEIVED, OrderStatus.COOKING -> o.status.label to ChipKind.Warning
-    OrderStatus.READY -> "Ready" to ChipKind.Success
-    OrderStatus.PICKED_UP -> "Picked up" to ChipKind.Neutral
+    OrderStatus.READY -> (if (o.delivery) "On the way" else "Ready") to ChipKind.Success
+    OrderStatus.PICKED_UP -> (if (o.delivery) "Delivered" else "Picked up") to ChipKind.Neutral
     OrderStatus.CANCELLED -> "Cancelled" to ChipKind.Error
 }
 
@@ -128,18 +128,21 @@ fun TrackingScreen(vm: AppViewModel, orderId: Int, onBack: () -> Unit, onQr: () 
     val o = vm.order(orderId) ?: return
     val ct = Catalog.canteen(o.canteenId)
     var askCancel by remember { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val steps = listOf(
         Triple(OrderStatus.RECEIVED, "Order received", "Paid at ${o.placedAt}"),
         Triple(OrderStatus.COOKING, "Cooking", "The kitchen is preparing your meal"),
-        Triple(OrderStatus.READY, "Ready for pickup", "${ct?.name}, ${ct?.counter}"),
-        Triple(OrderStatus.PICKED_UP, "Picked up", "Enjoy your meal"),
+        if (o.delivery) Triple(OrderStatus.READY, "Courier on the way", "Erlan · about 15 min") else Triple(OrderStatus.READY, "Ready for pickup", "${ct?.name}, ${ct?.counter}"),
+        Triple(OrderStatus.PICKED_UP, if (o.delivery) "Delivered" else "Picked up", "Enjoy your meal"),
     )
     val cur = steps.indexOfFirst { it.first == o.status }
     Screen("Order #${o.id}", onBack, footer = {
         when (o.status) {
-            OrderStatus.RECEIVED -> { CbButton("Show pickup QR", onQr, BtnKind.Primary); CbButton("Cancel order", { askCancel = true }, BtnKind.Danger) }
-            OrderStatus.COOKING -> CbButton("Show pickup QR", onQr, BtnKind.Primary)
-            OrderStatus.READY -> { CbButton("Show pickup QR", onQr, BtnKind.Accent); CbButton("I’ve picked it up", { vm.markPickedUp(o.id) }, BtnKind.Secondary) }
+            OrderStatus.RECEIVED -> { if (!o.delivery) CbButton("Show pickup QR", onQr, BtnKind.Primary); CbButton("Cancel order", { askCancel = true }, BtnKind.Danger) }
+            OrderStatus.COOKING -> if (!o.delivery) CbButton("Show pickup QR", onQr, BtnKind.Primary) else CbButton("Call the restaurant", { callNumber(ctx) }, BtnKind.Secondary)
+            OrderStatus.READY -> if (o.delivery) {
+                CbButton("Call the courier", { callNumber(ctx) }, BtnKind.Accent); CbButton("I got my order", { vm.markPickedUp(o.id) }, BtnKind.Secondary)
+            } else { CbButton("Show pickup QR", onQr, BtnKind.Accent); CbButton("I’ve picked it up", { vm.markPickedUp(o.id) }, BtnKind.Secondary) }
             OrderStatus.PICKED_UP -> CbButton(if (o.rating == null) "Rate your meal" else "You rated ${o.rating} ★", onRate, BtnKind.Accent, enabled = o.rating == null)
             OrderStatus.CANCELLED -> CbButton("Back to orders", onBack, BtnKind.Secondary)
         }
@@ -149,7 +152,7 @@ fun TrackingScreen(vm: AppViewModel, orderId: Int, onBack: () -> Unit, onQr: () 
                 MealImage(o.lines.first().meal, Modifier.size(52.dp), 12.dp)
                 Column(Modifier.weight(1f)) {
                     T("${ct?.name}, ${ct?.counter}", CbType.Title)
-                    T(if (o.groupName != null) "Group order · ${o.groupName}" else "Pickup at ${o.pickup}", CbType.BodyS, c.textSecondary)
+                    T(when { o.groupName != null -> "Group order · ${o.groupName}"; o.delivery -> "Delivery to {0}".replace("{0}", o.address ?: ""); else -> "Pickup at ${o.pickup}" }, CbType.BodyS, c.textSecondary)
                 }
                 val (t, k) = when (o.status) {
                     OrderStatus.RECEIVED -> "About ${(ct?.minutes ?: 10) + 3} min" to ChipKind.Warning
@@ -188,11 +191,24 @@ fun TrackingScreen(vm: AppViewModel, orderId: Int, onBack: () -> Unit, onQr: () 
                 }
             }
         }
+        if (o.delivery && o.status == OrderStatus.READY) {
+            CbCard(bg = c.primary) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Avatar("EB", 0, 46.dp)
+                    Column(Modifier.weight(1f)) {
+                        T("Erlan, courier", CbType.Title, androidx.compose.ui.graphics.Color.White)
+                        T("Bicycle · about 15 min away", CbType.BodyS, androidx.compose.ui.graphics.Color(0xFFFFF2D4))
+                    }
+                }
+                kz.campusbite.app.ui.Progress(0.6f, c.accent)
+            }
+        }
         CbCard(spacing = 6.dp) {
             T("Your order", CbType.Title)
             o.lines.forEach { l -> KV("${l.meal.name} × ${l.qty}", tg(l.total)) }
             if (o.discount > 0) KV("Promo", tg(-o.discount), vColor = c.success)
             if (o.bonusUsed > 0) KV("Bonus points", tg(-o.bonusUsed), vColor = c.success)
+            if (o.deliveryFee > 0) KV("Delivery fee", tg(o.deliveryFee))
             KV("Paid", tg(o.total), big = true)
         }
         if (o.shares.isNotEmpty()) {
@@ -344,3 +360,8 @@ fun AlertsScreen(vm: AppViewModel) {
 
 @Suppress("unused") private val keepHelp = Icons.Outlined.HelpOutline
 @Suppress("unused") private val keepPill: @Composable () -> Unit = { Pill("", false, {}) }
+
+
+fun callNumber(ctx: android.content.Context) {
+    runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:+77000000000"))) }
+}
