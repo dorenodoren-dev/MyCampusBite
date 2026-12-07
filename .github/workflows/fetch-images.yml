@@ -28,4 +28,4 @@ jobs:
           git init -q -b "${{ inputs.branch }}"
           git add -A
           git -c user.name=ci -c user.email=ci@example.com commit -q -m "photo candidates"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" candidates
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "${{ inputs.branch }}"
