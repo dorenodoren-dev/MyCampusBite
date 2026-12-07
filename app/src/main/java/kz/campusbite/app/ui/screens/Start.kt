@@ -141,7 +141,7 @@ fun OnboardingScreen(vm: AppViewModel, done: () -> Unit) {
     Column(Modifier.fillMaxSize().background(c.bg)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             kz.campusbite.app.ui.I18n.languages.forEach { (code, name) ->
-                kz.campusbite.app.ui.Pill(name, vm.language == code, { vm.setLanguage(code) })
+                kz.campusbite.app.ui.Pill(name, vm.language == code, { vm.chooseLanguage(code) })
             }
         }
         HorizontalPager(state, Modifier.weight(1f)) { i ->

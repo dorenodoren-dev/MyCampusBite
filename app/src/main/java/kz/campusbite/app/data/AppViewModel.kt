@@ -272,7 +272,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         userName = name.trim(); studentGroup = grp.trim(); phone = ph.trim()
         prefs.edit().putString("name", userName).putString("group", studentGroup).putString("phone", phone).apply()
     }
-    fun setLanguage(l: String) { language = l; kz.campusbite.app.ui.I18n.lang = l; prefs.edit().putString("lang", l).apply() }
+    fun chooseLanguage(l: String) { language = l; kz.campusbite.app.ui.I18n.lang = l; prefs.edit().putString("lang", l).apply() }
     fun setDark(on: Boolean) { darkMode = on; prefs.edit().putBoolean("dark", on).apply() }
     fun setNotifications(on: Boolean) { notificationsOn = on; prefs.edit().putBoolean("notif", on).apply() }
     fun toggleFilter(f: String) {

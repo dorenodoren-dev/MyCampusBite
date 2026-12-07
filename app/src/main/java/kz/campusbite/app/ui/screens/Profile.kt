@@ -279,7 +279,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
             text = {
                 Column {
                     kz.campusbite.app.ui.I18n.languages.forEach { (code, name) ->
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { vm.setLanguage(code); pickLang = false }.padding(vertical = 12.dp, horizontal = 4.dp),
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { vm.chooseLanguage(code); pickLang = false }.padding(vertical = 12.dp, horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             kz.campusbite.app.ui.Radio(vm.language == code); T(name, CbType.Title)
                         }
