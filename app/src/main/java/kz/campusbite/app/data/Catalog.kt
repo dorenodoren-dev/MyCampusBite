@@ -151,7 +151,7 @@ object Catalog {
 
     // ---------- Almaty restaurants (delivery, demo menus) ----------
     private val restaurantTpls = listOf(
-        Triple(Canteen("almaty-tau", "almaty", "TAU Uzbechka", "Medeu district", 4.8, 40, "23:00", "", R.drawable.img_plov, emptyList(), "10:00", true, "Uzbek", 590, "35–45 min"), listOf(
+        Pair(Canteen("almaty-tau", "almaty", "TAU Uzbechka", "Medeu district", 4.8, 40, "23:00", "", R.drawable.img_plov, emptyList(), "10:00", true, "Uzbek", 590, "35–45 min"), listOf(
             MealTpl("plov", "Tashkent plov", "Rice, beef, yellow carrot, quail egg", 2700, 950, "Main dishes", R.drawable.img_plov, popular = 320),
             MealTpl("lagman", "Lagman", "Hand-pulled noodles, beef, vegetables", 2400, 720, "Main dishes", R.drawable.img_lagman, spicy = true),
             MealTpl("manty", "Manty, 4 pieces", "Steamed dumplings with lamb", 2200, 640, "Main dishes", R.drawable.img_manty),
@@ -161,7 +161,7 @@ object Catalog {
             MealTpl("chakchak", "Chak-chak", "Fried dough with honey", 1200, 480, "Desserts", R.drawable.img_chakchak, veg = true),
             MealTpl("tea", "Green tea, pot", "0.8 l", 800, 5, "Drinks", R.drawable.img_tea, veg = true),
         )),
-        Triple(Canteen("almaty-marmaris", "almaty", "Marmaris", "Bostandyk district", 4.7, 45, "23:00", "", R.drawable.img_doner_plate, emptyList(), "10:00", true, "Turkish", 690, "40–50 min"), listOf(
+        Pair(Canteen("almaty-marmaris", "almaty", "Marmaris", "Bostandyk district", 4.7, 45, "23:00", "", R.drawable.img_doner_plate, emptyList(), "10:00", true, "Turkish", 690, "40–50 min"), listOf(
             MealTpl("donerplate", "Doner plate", "Chicken doner, salad, sauce, bread", 3200, 880, "Doner", R.drawable.img_doner_plate, popular = 210),
             MealTpl("donerwrap", "Doner wrap", "Chicken, vegetables, garlic sauce", 2200, 650, "Doner", R.drawable.img_shawarma),
             MealTpl("pide", "Pide with cheese", "Turkish flatbread, cheese and egg", 2600, 640, "Pide", R.drawable.img_pide, veg = true),
@@ -171,7 +171,7 @@ object Catalog {
             MealTpl("ayran", "Ayran", "0.3 l", 600, 90, "Drinks", R.drawable.img_ayran, veg = true),
             MealTpl("tea", "Turkish tea", "Glass", 400, 5, "Drinks", R.drawable.img_tea, veg = true),
         )),
-        Triple(Canteen("almaty-navat", "almaty", "Navat", "Almaly district", 4.6, 45, "00:00", "", R.drawable.img_beshbarmak, emptyList(), "09:00", true, "Kazakh", 590, "40–55 min"), listOf(
+        Pair(Canteen("almaty-navat", "almaty", "Navat", "Almaly district", 4.6, 45, "00:00", "", R.drawable.img_beshbarmak, emptyList(), "09:00", true, "Kazakh", 590, "40–55 min"), listOf(
             MealTpl("beshbarmak", "Beshbarmak", "Horse meat and beef, flat noodles, broth", 4200, 980, "Main dishes", R.drawable.img_beshbarmak, popular = 180),
             MealTpl("shorpa", "Shorpa", "Lamb broth with potato", 2500, 420, "Soups", R.drawable.img_shorpa),
             MealTpl("lagman", "Lagman", "Hand-pulled noodles, beef", 2600, 720, "Main dishes", R.drawable.img_lagman, spicy = true),
@@ -179,7 +179,7 @@ object Catalog {
             MealTpl("medovik", "Medovik", "Honey layer cake", 1500, 420, "Desserts", R.drawable.img_medovik, veg = true),
             MealTpl("tea", "Kazakh tea with milk", "Pot, 0.8 l", 900, 60, "Drinks", R.drawable.img_tea, veg = true),
         )),
-        Triple(Canteen("almaty-delpapa", "almaty", "Del Papa", "Medeu district", 4.7, 50, "00:00", "", R.drawable.img_pizza, emptyList(), "11:00", true, "Italian", 790, "45–55 min"), listOf(
+        Pair(Canteen("almaty-delpapa", "almaty", "Del Papa", "Medeu district", 4.7, 50, "00:00", "", R.drawable.img_pizza, emptyList(), "11:00", true, "Italian", 790, "45–55 min"), listOf(
             MealTpl("margherita", "Pizza Margherita", "Tomato, mozzarella, basil", 3900, 1400, "Pizza", R.drawable.img_pizza, veg = true, popular = 150),
             MealTpl("pepperoni", "Pepperoni pizza", "Beef pepperoni, mozzarella", 4400, 1500, "Pizza", R.drawable.img_pepperoni, spicy = true),
             MealTpl("greek", "Greek salad", "Feta, olives, vegetables", 2900, 260, "Salads", R.drawable.img_salad, veg = true),
@@ -187,14 +187,14 @@ object Catalog {
             MealTpl("cappuccino", "Cappuccino", "0.3 l", 1400, 120, "Drinks", R.drawable.img_cappuccino, veg = true),
             MealTpl("lemonade", "Lemonade", "Lemon and mint, 0.5 l", 1500, 120, "Drinks", R.drawable.img_lemonade, veg = true),
         )),
-        Triple(Canteen("almaty-kishmish", "almaty", "Kishmish", "Auezov district", 4.6, 40, "23:00", "", R.drawable.img_samsa, emptyList(), "10:00", true, "Uzbek", 490, "35–45 min"), listOf(
+        Pair(Canteen("almaty-kishmish", "almaty", "Kishmish", "Auezov district", 4.6, 40, "23:00", "", R.drawable.img_samsa, emptyList(), "10:00", true, "Uzbek", 490, "35–45 min"), listOf(
             MealTpl("samsa", "Samsa", "Beef and onion", 800, 330, "Bakery", R.drawable.img_samsa, popular = 140),
             MealTpl("plov", "Wedding plov", "Rice, beef, raisins, chickpeas", 2500, 900, "Main dishes", R.drawable.img_plov),
             MealTpl("manty", "Manty, 4 pieces", "Pumpkin and beef", 2300, 600, "Main dishes", R.drawable.img_manty),
             MealTpl("shashlik", "Beef shashlik", "2 skewers", 2900, 640, "Grill", R.drawable.img_shashlik),
             MealTpl("compote", "Apple compote", "0.5 l", 700, 150, "Drinks", fallback = Fallback.DRINK, veg = true),
         )),
-        Triple(Canteen("almaty-coffeeboom", "almaty", "Coffee Boom", "Bostandyk district", 4.5, 30, "22:00", "", R.drawable.img_cappuccino, emptyList(), "08:00", true, "Coffee & desserts", 490, "25–35 min"), listOf(
+        Pair(Canteen("almaty-coffeeboom", "almaty", "Coffee Boom", "Bostandyk district", 4.5, 30, "22:00", "", R.drawable.img_cappuccino, emptyList(), "08:00", true, "Coffee & desserts", 490, "25–35 min"), listOf(
             MealTpl("latte", "Latte", "0.4 l, any milk", 1500, 180, "Coffee", R.drawable.img_latte, veg = true, popular = 260, addons = listOf(shot, syrup)),
             MealTpl("cappuccino", "Cappuccino", "0.3 l", 1400, 120, "Coffee", R.drawable.img_cappuccino, veg = true),
             MealTpl("americano", "Americano", "0.3 l", 1100, 10, "Coffee", R.drawable.img_americano, veg = true),
