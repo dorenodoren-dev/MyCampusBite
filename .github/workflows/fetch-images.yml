@@ -1,0 +1,28 @@
+name: Fetch photo candidates
+
+on:
+  workflow_dispatch:
+    inputs:
+      queries:
+        description: "Path to queries json"
+        default: "tools/queries.json"
+      per:
+        description: "Candidates per dish"
+        default: "4"
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/fetch_candidates.py "${{ inputs.queries }}" candidates "${{ inputs.per }}"
+      - name: Push to candidates branch
+        run: |
+          cd candidates
+          git init -q -b candidates
+          git add -A
+          git -c user.name=ci -c user.email=ci@example.com commit -q -m "photo candidates"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" candidates
