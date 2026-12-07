@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- bowl -->
+    <path android:fillColor="#F2A516"
+        android:pathData="M30,52 L78,52 C78,66 67,76 54,76 C41,76 30,66 30,52 Z" />
+    <!-- steam / bite -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M44,46 C40,42 48,38 44,32 L47,31 C51,37 43,41 47,45 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M55,46 C51,42 59,38 55,32 L58,31 C62,37 54,41 58,45 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M66,46 C62,42 70,38 66,32 L69,31 C73,37 65,41 69,45 Z" />
+    <path android:fillColor="#F2A516"
+        android:pathData="M26,50 L82,50 L82,53 L26,53 Z" />
+</vector>
