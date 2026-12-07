@@ -22,7 +22,16 @@ data class Meal(
     val addons: List<Addon> = emptyList(),
     val soldOut: Boolean = false,
     val ordersToday: Int = 0,
-)
+    val isNew: Boolean = false,
+    val oldPrice: Int = 0,
+) {
+    /** Simple deterministic demo rating so every meal has one. */
+    val rating: Double get() = 4.3 + (kotlin.math.abs(id.hashCode()) % 7) / 10.0
+    val reviews: Int get() = 18 + kotlin.math.abs(id.hashCode()) % 160
+    val protein: Int get() = if (fallback == Fallback.DRINK || fallback == Fallback.COFFEE) kcal / 40 else kcal * 18 / 400
+    val fat: Int get() = kcal * 30 / 900
+    val carbs: Int get() = kcal * 50 / 400
+}
 
 data class Canteen(
     val id: String,
@@ -35,6 +44,7 @@ data class Canteen(
     val counter: String,
     val cover: Int,
     val categories: List<String>,
+    val opensAt: String = "08:00",
 )
 
 data class University(
@@ -50,6 +60,8 @@ private data class MealTpl(
     val key: String, val name: String, val desc: String, val price: Int, val kcal: Int, val cat: String,
     val image: Int = 0, val fallback: Fallback = Fallback.FOOD, val veg: Boolean = false, val spicy: Boolean = false,
     val largeExtra: Int = 0, val addons: List<Addon> = emptyList(), val soldOut: Boolean = false, val popular: Int = 0,
+    val isNew: Boolean = false,
+    val old: Int = 0,
 )
 
 object Catalog {
@@ -66,63 +78,93 @@ object Catalog {
     private val shot = Addon("shot", "Extra espresso shot", 250)
     private val syrup = Addon("syrup", "Caramel syrup", 150)
 
+    private val cream = Addon("cream", "Whipped cream", 200)
+    private val scoop = Addon("scoop", "Scoop of ice cream", 350)
+
+    private val desserts = listOf(
+        MealTpl("medovik", "Medovik", "Honey layer cake with sour cream", 900, 420, "Desserts", R.drawable.img_medovik, veg = true, popular = 112, addons = listOf(cream)),
+        MealTpl("cheesecake", "Cheesecake", "New York style, berry sauce", 1200, 450, "Desserts", R.drawable.img_cheesecake, veg = true, popular = 74),
+        MealTpl("chakchak", "Chak-chak", "Fried dough with honey, 150 g", 600, 480, "Desserts", R.drawable.img_chakchak, veg = true, isNew = true),
+        MealTpl("baklava", "Baklava", "Walnuts, honey, thin dough, 2 pieces", 700, 430, "Desserts", R.drawable.img_baklava, veg = true),
+        MealTpl("napoleon", "Napoleon", "Puff pastry with vanilla cream", 950, 460, "Desserts", R.drawable.img_napoleon, veg = true),
+        MealTpl("brownie", "Chocolate brownie", "Warm, with a scoop of ice cream", 800, 410, "Desserts", R.drawable.img_brownie, veg = true, addons = listOf(scoop), isNew = true),
+        MealTpl("syrniki", "Syrniki", "Cottage cheese pancakes, sour cream, jam", 1100, 520, "Desserts", R.drawable.img_syrniki, veg = true),
+        MealTpl("icecream", "Crumble with ice cream", "Warm apple crumble, vanilla scoop", 900, 430, "Desserts", R.drawable.img_icecream, veg = true),
+        MealTpl("rulet", "Roll cake", "Sponge roll with cream and berries", 900, 380, "Desserts", R.drawable.img_rulet, veg = true),
+    )
+    private fun dessert(vararg keys: String) = desserts.filter { it.key in keys }
+
     private val kitchenMenu = listOf(
-        MealTpl("pilafcombo", "Chicken pilaf combo", "Pilaf, achichuk salad and apple compote", 1800, 820, "Combos", R.drawable.food_plov, largeExtra = 300, addons = listOf(salad, bread), popular = 214),
-        MealTpl("lagmancombo", "Lagman combo", "Lagman, bread and black tea", 1900, 760, "Combos", R.drawable.food_lagman, spicy = true, largeExtra = 300, addons = listOf(bread), popular = 96),
-        MealTpl("donercombo", "Doner plate combo", "Doner plate, fries and ayran", 2400, 980, "Combos", R.drawable.food_doner_plate, addons = listOf(sauce)),
-        MealTpl("beefpilaf", "Beef pilaf", "Rice, beef, yellow carrot, chickpeas", 1500, 690, "Hot meals", R.drawable.food_plov, largeExtra = 300, addons = listOf(salad, bread), popular = 120),
-        MealTpl("lagman", "Lagman", "Hand-pulled noodles, beef, vegetables", 1600, 640, "Hot meals", R.drawable.food_lagman, spicy = true, largeExtra = 300, addons = listOf(bread), popular = 167),
-        MealTpl("shashlik", "Shashlik, 2 skewers", "Grilled beef with onion and sauce", 2200, 610, "Hot meals", R.drawable.food_shashlik, addons = listOf(bread)),
-        MealTpl("shorpa", "Shorpa", "Lamb soup with potato and herbs", 1100, 380, "Soups", fallback = Fallback.SOUP, addons = listOf(bread)),
-        MealTpl("lentil", "Lentil soup", "Red lentils, carrot, lemon", 900, 300, "Soups", fallback = Fallback.SOUP, veg = true, addons = listOf(bread)),
-        MealTpl("tea", "Black tea", "With lemon or milk, 0.3 l", 200, 5, "Drinks", fallback = Fallback.DRINK, veg = true),
+        MealTpl("pilafcombo", "Chicken pilaf combo", "Pilaf, achichuk salad and apple compote", 1800, 820, "Combos", R.drawable.img_plov, largeExtra = 300, addons = listOf(salad, bread), popular = 214),
+        MealTpl("lagmancombo", "Lagman combo", "Lagman, bread and black tea", 1900, 760, "Combos", R.drawable.img_lagman, spicy = true, largeExtra = 300, addons = listOf(bread), popular = 96),
+        MealTpl("donercombo", "Doner plate combo", "Doner plate, fries and ayran", 2400, 980, "Combos", R.drawable.img_doner_plate, addons = listOf(sauce)),
+        MealTpl("beefpilaf", "Beef pilaf", "Rice, beef, yellow carrot, chickpeas", 1500, 690, "Hot meals", R.drawable.img_plov, largeExtra = 300, addons = listOf(salad, bread), popular = 120),
+        MealTpl("lagman", "Lagman", "Hand-pulled noodles, beef, vegetables", 1600, 640, "Hot meals", R.drawable.img_lagman, spicy = true, addons = listOf(bread), popular = 167),
+        MealTpl("manty", "Manty, 5 pieces", "Steamed dumplings with beef and onion", 1200, 560, "Hot meals", R.drawable.img_manty, addons = listOf(Addon("sourcream", "Sour cream", 150)), popular = 140),
+        MealTpl("beshbarmak", "Beshbarmak", "Boiled meat, flat noodles, onion broth", 2300, 870, "Hot meals", R.drawable.img_beshbarmak, isNew = true),
+        MealTpl("shashlik", "Shashlik, 2 skewers", "Grilled beef with onion and sauce", 2200, 610, "Hot meals", R.drawable.img_shashlik, addons = listOf(bread)),
+        MealTpl("shorpa", "Shorpa", "Lamb soup with potato and herbs", 1100, 380, "Soups", R.drawable.img_shorpa, addons = listOf(bread)),
+        MealTpl("borscht", "Borscht", "Beetroot soup with sour cream", 1000, 340, "Soups", R.drawable.img_borscht, addons = listOf(bread)),
+        MealTpl("lentil", "Lentil soup", "Red lentils, carrot, lemon", 900, 300, "Soups", R.drawable.img_lentil, veg = true, addons = listOf(bread)),
+        MealTpl("samsa", "Samsa", "Baked pastry with beef and onion", 450, 330, "Pastry", R.drawable.img_samsa, popular = 158),
+        MealTpl("baursak", "Baursak, 10 pieces", "Fried dough, fresh every morning", 400, 390, "Pastry", R.drawable.img_baursak, veg = true),
+        MealTpl("achichuk", "Achichuk salad", "Tomato, onion, pepper", 500, 70, "Salads", R.drawable.img_achichuk, veg = true),
+        MealTpl("greek", "Greek salad", "Feta, olives, cucumber, tomato", 1100, 240, "Salads", R.drawable.img_salad, veg = true),
+    ) + dessert("medovik", "chakchak", "cheesecake").map { if (it.key == "medovik") it.copy(price = 630, old = 900) else it } + listOf(
+        MealTpl("tea", "Black tea", "With lemon or milk, 0.3 l", 200, 5, "Drinks", R.drawable.img_tea, veg = true),
+        MealTpl("latte", "Latte", "0.3 l, any milk", 850, 150, "Drinks", R.drawable.img_latte, veg = true, addons = listOf(shot, syrup)),
         MealTpl("compote", "Apple compote", "Homemade, 0.3 l", 300, 110, "Drinks", fallback = Fallback.DRINK, veg = true),
-        MealTpl("ayran", "Ayran", "Cold, 0.3 l", 350, 90, "Drinks", fallback = Fallback.DRINK, veg = true, soldOut = true),
+        MealTpl("lemonade", "Lemonade", "Lemon and mint, 0.4 l", 600, 120, "Drinks", R.drawable.img_lemonade, veg = true),
+        MealTpl("ayran", "Ayran", "Cold, 0.3 l", 350, 90, "Drinks", R.drawable.img_ayran, veg = true, soldOut = true),
     )
 
     private val cafeMenu = listOf(
-        MealTpl("khachapuri", "Khachapuri", "Baked bread with suluguni cheese", 1300, 540, "Bakery", R.drawable.food_khachapuri, veg = true, popular = 88),
-        MealTpl("pide", "Pide with cheese", "Turkish flatbread, cheese and egg", 1400, 600, "Bakery", R.drawable.food_pide, veg = true),
-        MealTpl("rulet", "Roll cake", "Sponge roll with cream and berries", 900, 380, "Bakery", R.drawable.food_rulet, veg = true),
-        MealTpl("latte", "Latte", "0.3 l, any milk", 850, 150, "Coffee", fallback = Fallback.COFFEE, veg = true, largeExtra = 200, addons = listOf(shot, syrup), popular = 143),
-        MealTpl("cappuccino", "Cappuccino", "0.3 l", 800, 120, "Coffee", fallback = Fallback.COFFEE, veg = true, largeExtra = 200, addons = listOf(shot, syrup)),
-        MealTpl("americano", "Americano", "0.3 l", 600, 10, "Coffee", fallback = Fallback.COFFEE, veg = true, largeExtra = 150, addons = listOf(shot)),
-        MealTpl("fries", "Fries", "Crispy, with salt", 700, 410, "Snacks", R.drawable.food_fries, veg = true, addons = listOf(sauce)),
-        MealTpl("sauce", "Cheese sauce", "50 g", 200, 120, "Snacks", R.drawable.food_sauce, veg = true),
+        MealTpl("khachapuri", "Khachapuri", "Adjarian boat with cheese and egg", 1300, 540, "Bakery", R.drawable.img_khachapuri, veg = true, popular = 88),
+        MealTpl("pide", "Pide with cheese", "Turkish flatbread, cheese and egg", 1400, 600, "Bakery", R.drawable.img_pide, veg = true),
+        MealTpl("croissant", "Croissant", "Butter croissant, baked today", 650, 280, "Bakery", R.drawable.img_croissant, veg = true, popular = 97),
+        MealTpl("samsac", "Samsa", "Baked pastry with beef and onion", 450, 330, "Bakery", R.drawable.img_samsa),
+    ) + desserts + listOf(
+        MealTpl("latte", "Latte", "0.3 l, any milk", 850, 150, "Coffee", R.drawable.img_latte, veg = true, largeExtra = 200, addons = listOf(shot, syrup), popular = 143),
+        MealTpl("cappuccino", "Cappuccino", "0.3 l", 800, 120, "Coffee", R.drawable.img_cappuccino, veg = true, largeExtra = 200, addons = listOf(shot, syrup)),
+        MealTpl("americano", "Americano", "0.3 l", 600, 10, "Coffee", R.drawable.img_americano, veg = true, largeExtra = 150, addons = listOf(shot)),
+        MealTpl("teac", "Black tea", "With lemon, 0.3 l", 200, 5, "Coffee", R.drawable.img_tea, veg = true),
+        MealTpl("lemonadec", "Lemonade", "Lemon and mint, 0.4 l", 600, 120, "Coffee", R.drawable.img_lemonade, veg = true),
+        MealTpl("fries", "Fries", "Crispy, with salt", 700, 410, "Snacks", R.drawable.img_fries, veg = true, addons = listOf(sauce)),
     )
 
     private val grillMenu = listOf(
-        MealTpl("donerwrap", "Doner wrap", "Chicken, vegetables, garlic sauce", 1500, 650, "Doner", R.drawable.food_doner_wrap, addons = listOf(sauce), popular = 131),
-        MealTpl("donerplate", "Doner plate", "Chicken doner, rice, salad, sauce", 2000, 820, "Doner", R.drawable.food_doner_plate, addons = listOf(sauce)),
-        MealTpl("shashlikg", "Shashlik, 2 skewers", "Grilled beef with onion", 2200, 610, "Grill", R.drawable.food_shashlik),
-        MealTpl("pidemeat", "Pide with meat", "Flatbread with minced beef", 1700, 720, "Grill", R.drawable.food_pide),
-        MealTpl("pizza", "Pizza Four seasons", "30 cm, cheese, mushrooms, tomato", 2900, 1500, "Pizza", R.drawable.food_pizza, largeExtra = 900),
-        MealTpl("pepperoni", "Pepperoni pizza", "30 cm, beef pepperoni, mozzarella", 2700, 1400, "Pizza", R.drawable.food_pepperoni, spicy = true, largeExtra = 900),
-        MealTpl("friesg", "Fries", "Crispy, with salt", 700, 410, "Sides", R.drawable.food_fries, veg = true, addons = listOf(sauce)),
-        MealTpl("sauceg", "Cheese sauce", "50 g", 200, 120, "Sides", R.drawable.food_sauce, veg = true),
-    )
+        MealTpl("donerwrap", "Doner wrap", "Chicken, vegetables, garlic sauce", 1500, 650, "Doner", R.drawable.img_shawarma, addons = listOf(sauce), popular = 131),
+        MealTpl("donerbread", "Doner in bread", "Chicken doner in a soft bun, salad", 1600, 700, "Doner", R.drawable.img_doner_bread, addons = listOf(sauce)),
+        MealTpl("donerplate", "Doner plate", "Chicken doner, salad, sauce", 2000, 820, "Doner", R.drawable.img_doner_plate, addons = listOf(sauce)),
+        MealTpl("shashlikg", "Shashlik, 2 skewers", "Grilled beef with onion", 2200, 610, "Grill", R.drawable.img_shashlik),
+        MealTpl("pidemeat", "Pide with meat", "Flatbread with minced beef", 1700, 720, "Grill", R.drawable.img_pide),
+        MealTpl("pizza", "Pizza Margherita", "30 cm, tomato, mozzarella, basil", 2600, 1400, "Pizza", R.drawable.img_pizza, veg = true, largeExtra = 900),
+        MealTpl("pepperoni", "Pepperoni pizza", "30 cm, beef pepperoni, mozzarella", 2700, 1400, "Pizza", R.drawable.img_pepperoni, spicy = true, largeExtra = 900, popular = 64),
+        MealTpl("friesg", "Fries", "Crispy, with salt", 700, 410, "Sides", R.drawable.img_fries, veg = true, addons = listOf(sauce)),
+        MealTpl("lemonadeg", "Lemonade", "Lemon and mint, 0.4 l", 600, 120, "Sides", R.drawable.img_lemonade, veg = true),
+    ) + dessert("icecream", "brownie", "baklava")
 
     private data class CanteenTpl(val key: String, val name: String, val place: String, val rating: Double, val min: Int, val until: String, val counter: String, val cover: Int, val menu: List<MealTpl>)
 
     private val canteenTpls = mapOf(
         "kaznu" to listOf(
-            CanteenTpl("main", "Main canteen", "Main building, 1st floor", 4.8, 10, "18:00", "counter 2", R.drawable.food_plov, kitchenMenu),
-            CanteenTpl("library", "Library café", "Library, ground floor", 4.6, 5, "18:00", "café counter", R.drawable.food_khachapuri, cafeMenu),
-            CanteenTpl("grill", "Grill corner", "Sports block", 4.5, 15, "20:00", "window 1", R.drawable.food_shashlik, grillMenu),
+            CanteenTpl("main", "Main canteen", "Main building, 1st floor", 4.8, 10, "18:00", "counter 2", R.drawable.img_canteen, kitchenMenu),
+            CanteenTpl("library", "Library café", "Library, ground floor", 4.6, 5, "18:00", "café counter", R.drawable.img_cafe, cafeMenu),
+            CanteenTpl("grill", "Grill corner", "Sports block", 4.5, 15, "20:00", "window 1", R.drawable.img_grill, grillMenu),
         ),
         "nu" to listOf(
-            CanteenTpl("main", "Main dining hall", "Block C1, ground floor", 4.7, 10, "21:00", "counter 3", R.drawable.food_plov, kitchenMenu),
-            CanteenTpl("atrium", "Atrium food court", "Atrium, 2nd floor", 4.6, 8, "22:00", "window 2", R.drawable.food_doner_plate, grillMenu),
-            CanteenTpl("cafe", "Library café", "Library, 1st floor", 4.5, 5, "20:00", "café counter", R.drawable.food_pide, cafeMenu),
+            CanteenTpl("main", "Main dining hall", "Block C1, ground floor", 4.7, 10, "21:00", "counter 3", R.drawable.img_canteen, kitchenMenu),
+            CanteenTpl("atrium", "Atrium food court", "Atrium, 2nd floor", 4.6, 8, "22:00", "window 2", R.drawable.img_foodcourt, grillMenu),
+            CanteenTpl("cafe", "Library café", "Library, 1st floor", 4.5, 5, "20:00", "café counter", R.drawable.img_cafe, cafeMenu),
         ),
         "sdu" to listOf(
-            CanteenTpl("main", "SDU canteen", "Main block, floor -1", 4.6, 12, "18:00", "counter 1", R.drawable.food_lagman, kitchenMenu),
-            CanteenTpl("coffee", "Coffee point", "Block F, 1st floor", 4.7, 4, "19:00", "café counter", R.drawable.food_rulet, cafeMenu),
+            CanteenTpl("main", "SDU canteen", "Main block, floor -1", 4.6, 12, "18:00", "counter 1", R.drawable.img_canteen, kitchenMenu),
+            CanteenTpl("coffee", "Coffee point", "Block F, 1st floor", 4.7, 4, "19:00", "café counter", R.drawable.img_cafe, cafeMenu),
         ),
         "iitu" to listOf(
-            CanteenTpl("main", "IITU canteen", "Main building, 1st floor", 4.5, 10, "18:00", "counter 1", R.drawable.food_plov, kitchenMenu),
-            CanteenTpl("grill", "Student center grill", "Student center", 4.4, 12, "20:00", "window 1", R.drawable.food_doner_wrap, grillMenu),
-            CanteenTpl("coffee", "Coffee point", "Lobby", 4.6, 4, "19:00", "café counter", R.drawable.food_khachapuri, cafeMenu),
+            CanteenTpl("main", "IITU canteen", "Main building, 1st floor", 4.5, 10, "18:00", "counter 1", R.drawable.img_canteen, kitchenMenu),
+            CanteenTpl("grill", "Student center grill", "Student center", 4.4, 12, "20:00", "window 1", R.drawable.img_grill, grillMenu),
+            CanteenTpl("coffee", "Coffee point", "Lobby", 4.6, 4, "19:00", "café counter", R.drawable.img_cafe, cafeMenu),
         ),
     )
 
@@ -140,7 +182,7 @@ object Catalog {
                     ms += Meal(
                         id = "$id-${m.key}", canteenId = id, name = m.name, description = m.desc, price = m.price, kcal = m.kcal,
                         category = m.cat, image = m.image, fallback = m.fallback, veg = m.veg, spicy = m.spicy,
-                        largeExtra = m.largeExtra, addons = m.addons, soldOut = m.soldOut, ordersToday = m.popular,
+                        largeExtra = m.largeExtra, addons = m.addons, soldOut = m.soldOut, ordersToday = m.popular, isNew = m.isNew, oldPrice = m.old,
                     )
                 }
             }
@@ -148,6 +190,18 @@ object Catalog {
         canteens = cs
         meals = ms
     }
+
+    data class Cat(val label: String, val image: Int, val keys: List<String>)
+    val categories = listOf(
+        Cat("Combos", R.drawable.img_plov, listOf("Combos")),
+        Cat("Hot meals", R.drawable.img_beshbarmak, listOf("Hot meals", "Grill")),
+        Cat("Soups", R.drawable.img_borscht, listOf("Soups")),
+        Cat("Desserts", R.drawable.img_medovik, listOf("Desserts")),
+        Cat("Coffee", R.drawable.img_latte, listOf("Coffee", "Drinks")),
+        Cat("Pastry", R.drawable.img_samsa, listOf("Pastry", "Bakery")),
+        Cat("Pizza & doner", R.drawable.img_pizza, listOf("Pizza", "Doner")),
+        Cat("Salads", R.drawable.img_salad, listOf("Salads")),
+    )
 
     fun university(id: String) = universities.firstOrNull { it.id == id } ?: universities.first()
     fun canteen(id: String) = canteens.firstOrNull { it.id == id }

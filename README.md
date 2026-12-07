@@ -12,6 +12,7 @@ Every push to `main` builds a new APK with GitHub Actions (`.github/workflows/bu
 
 ## Features
 
+- High-quality food photos (Wikimedia Commons, see PHOTO_CREDITS.md), desserts section, deal of the day, categories, ratings, nutrition, reviews, food stats and achievements
 - Onboarding, university choice (KazNU, NU, SDU, IITU), sign in with an email code
 - Home with canteens, promo, popular meals, active order card
 - Canteen menu with categories, meal details (portion, add-ons, note for the kitchen), favourites, search

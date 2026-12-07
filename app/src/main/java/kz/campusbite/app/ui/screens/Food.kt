@@ -107,13 +107,17 @@ fun MealRow(meal: Meal, vm: AppViewModel, showCanteen: Boolean = false, onOpen: 
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            T(meal.name, CbType.Title)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                T(meal.name, CbType.Title, modifier = Modifier.weight(1f, fill = false), maxLines = 1)
+                T("★ " + "%.1f".format(meal.rating), CbType.Caption, c.textSecondary)
+            }
             T(if (showCanteen) (Catalog.canteen(meal.canteenId)?.name ?: "") + " · " + meal.description else meal.description, CbType.BodyS, c.textSecondary, maxLines = 2)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 T(tg(meal.price), CbType.Title, if (meal.soldOut) c.textSecondary else c.text, strike = meal.soldOut)
+                if (meal.oldPrice > 0) T(tg(meal.oldPrice), CbType.BodyS, c.textSecondary, strike = true)
                 if (meal.soldOut) StatusChip("Sold out", ChipKind.Error)
+                else if (meal.isNew && inCart == 0) StatusChip("New", ChipKind.Warning)
                 else if (inCart > 0) StatusChip("In cart × $inCart", ChipKind.Success)
-                if (meal.veg) StatusChip("Veg", ChipKind.Success)
                 if (meal.spicy) StatusChip("Spicy", ChipKind.Warning)
             }
         }
@@ -137,24 +141,86 @@ private fun SearchStub(onClick: () -> Unit) {
 }
 
 // ---------- home ----------
+fun busy(ct: kz.campusbite.app.data.Canteen): Pair<String, ChipKind> {
+    val now = java.time.LocalTime.now()
+    val open = runCatching { now.isAfter(java.time.LocalTime.parse(ct.opensAt)) && now.isBefore(java.time.LocalTime.parse(ct.openUntil)) }.getOrDefault(true)
+    return when {
+        !open -> "Closed · opens ${ct.opensAt}" to ChipKind.Error
+        now.hour in 12..13 || (now.hour == 11 && now.minute >= 40) -> "Busy · ${ct.minutes + 6} min" to ChipKind.Warning
+        else -> "Quiet · ${ct.minutes} min" to ChipKind.Success
+    }
+}
+
+private data class Slide(val img: Int, val tag: String, val title: String, val sub: String, val cta: String)
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun HeroCarousel(onSlide: (Int) -> Unit) {
+    val slides = listOf(
+        Slide(R.drawable.img_doner_plate, "Combo week", "Lunch combos 10% off", "Use STUDENT10 at checkout", "See combos"),
+        Slide(R.drawable.img_cheesecake, "Sweet week", "Desserts from 600 ₸", "Medovik −30% until 15:00", "See desserts"),
+        Slide(R.drawable.img_pizza, "Eat together", "Group order, no service fee", "4+ friends get +20 points each", "Start a group"),
+    )
+    val state = androidx.compose.foundation.pager.rememberPagerState { slides.size }
+    LaunchedEffect(state) {
+        while (true) { kotlinx.coroutines.delay(4500); state.animateScrollToPage((state.currentPage + 1) % slides.size) }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.foundation.pager.HorizontalPager(state, pageSpacing = 12.dp) { i ->
+            val sl = slides[i]
+            Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(20.dp)).clickable { onSlide(i) }) {
+                FoodImage(sl.img, Modifier.fillMaxSize(), 0.dp)
+                Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xF01F2A44), Color(0x661F2A44), Color(0x001F2A44)))))
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    T(sl.tag, CbType.Caption, Color(0xFF1C2740), Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFFFF2D4)).padding(horizontal = 10.dp, vertical = 3.dp))
+                    T(sl.title, CbType.DisplayS, Color.White)
+                    T(sl.sub, CbType.BodyS, Color.White)
+                    Spacer(Modifier.height(2.dp))
+                    T(sl.cta, CbType.Title, Color(0xFF1C2740), Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White).padding(horizontal = 14.dp, vertical = 8.dp))
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            repeat(slides.size) { i ->
+                Box(Modifier.padding(3.dp).height(6.dp).width(if (state.currentPage == i) 18.dp else 6.dp).clip(CircleShape)
+                    .background(if (state.currentPage == i) cb().accent else cb().border))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Countdown(until: java.time.LocalTime): String {
+    var now by remember { mutableStateOf(java.time.LocalTime.now()) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1000); now = java.time.LocalTime.now() } }
+    val secs = java.time.Duration.between(now, until).seconds.let { if (it < 0) it + 24 * 3600 else it }
+    return "%02d:%02d:%02d".format(secs / 3600, (secs % 3600) / 60, secs % 60)
+}
+
 @Composable
 fun HomeScreen(
     vm: AppViewModel, onSearch: () -> Unit, onAlerts: () -> Unit, onCanteens: () -> Unit, onCanteen: (String) -> Unit,
     onMeal: (String) -> Unit, onTrack: (Int) -> Unit, onGroup: () -> Unit, onFavourites: () -> Unit, onCart: () -> Unit,
+    onCategory: (String) -> Unit = {}, onJoin: () -> Unit = {},
 ) {
     val c = cb()
     var pending by remember { mutableStateOf<CartLine?>(null) }
     val first = vm.userName.substringBefore(" ").ifBlank { "student" }
-    val popular = vm.canteens.flatMap { Catalog.mealsOf(it.id) }.filter { it.ordersToday > 0 && vm.visible(it) }.sortedByDescending { it.ordersToday }.take(4)
+    val all = vm.canteens.flatMap { Catalog.mealsOf(it.id) }.filter { vm.visible(it) }
+    val popular = all.filter { it.ordersToday > 0 && it.category != "Desserts" }.distinctBy { it.name }.sortedByDescending { it.ordersToday }.take(4)
+    val sweets = all.filter { it.category == "Desserts" }.distinctBy { it.name }.take(8)
+    val deal = Catalog.mealsOf(vm.mainCanteen.id).firstOrNull { it.oldPrice > 0 }
     val active = vm.orders.firstOrNull { it.active }
+    val hour = java.time.LocalTime.now().hour
+    val greet = when (hour) { in 5..11 -> "Good morning"; in 12..17 -> "Good afternoon"; else -> "Good evening" }
     Column(Modifier.fillMaxSize().background(c.bg)) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).clickable(onClick = onCanteens)) {
-                    T("Hi, $first", CbType.BodyS, c.textSecondary)
+                    T("$greet, $first", CbType.BodyS, c.textSecondary)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Icon(Icons.Outlined.Place, null, tint = c.accent, modifier = Modifier.size(16.dp))
                         T("${vm.university.short}, ${vm.mainCanteen.name}", CbType.Title)
@@ -181,36 +247,70 @@ fun HomeScreen(
                 }
             }
 
-            // promo banner
-            Box(Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(18.dp)).clickable { onCanteen(vm.mainCanteen.id) }) {
-                FoodImage(R.drawable.food_doner_plate, Modifier.fillMaxSize(), 0.dp)
-                Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xE61F2A44), Color(0x001F2A44)))))
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    T("Combo week", CbType.Caption, Color(0xFF1C2740), Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFFFF2D4)).padding(horizontal = 10.dp, vertical = 3.dp))
-                    T("Lunch combos 10% off", CbType.DisplayS, Color.White)
-                    T("Use STUDENT10 at checkout", CbType.BodyS, Color.White)
-                    Spacer(Modifier.height(2.dp))
-                    T("See combos", CbType.Title, Color(0xFF1C2740), Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White).padding(horizontal = 14.dp, vertical = 8.dp))
+            HeroCarousel { i -> when (i) { 0 -> onCategory("Combos"); 1 -> onCategory("Desserts"); else -> onGroup() } }
+
+            // categories
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Catalog.categories.forEach { k ->
+                    Column(Modifier.width(72.dp).clickable { onCategory(k.label) }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FoodImage(k.image, Modifier.size(64.dp), 32.dp)
+                        T(k.label, CbType.Caption, maxLines = 1)
+                    }
+                }
+            }
+
+            // deal of the day
+            if (deal != null) {
+                val left = Countdown(java.time.LocalTime.of(15, 0))
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surface).clickable { onMeal(deal.id) }.padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box {
+                        MealImage(deal, Modifier.size(width = 112.dp, height = 96.dp), 16.dp)
+                        T("−${100 - deal.price * 100 / deal.oldPrice}%", CbType.Caption, Color.White, Modifier.padding(6.dp).clip(RoundedCornerShape(8.dp)).background(c.error).padding(horizontal = 6.dp, vertical = 2.dp))
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        T("DEAL OF THE DAY", CbType.Caption, c.accent)
+                        T(deal.name, CbType.Title)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            T(tg(deal.price), CbType.Title)
+                            T(tg(deal.oldPrice), CbType.BodyS, c.textSecondary, strike = true)
+                        }
+                        T("Ends in $left", CbType.BodyS, c.error)
+                    }
+                    AddFab { if (!vm.addToCart(CartLine(deal))) pending = CartLine(deal) }
                 }
             }
 
             // group order entry
-            SoftBanner(c.accentSoft) {
-                AvatarStack(listOf("AS" to 2, "DN" to 1, "MB" to 3), 34.dp)
-                Column(Modifier.weight(1f).clickable(onClick = onGroup)) {
-                    T("Order with friends", CbType.Title)
-                    T("One pickup, everyone pays for own meal", CbType.BodyS, c.textSecondary)
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.accentSoft).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.clickable(onClick = onGroup)) {
+                    AvatarStack(listOf("AS" to 2, "DN" to 1, "MB" to 3), 34.dp)
+                    Column(Modifier.weight(1f)) {
+                        T("Order with friends", CbType.Title)
+                        T("One pickup, everyone pays for own meal", CbType.BodyS, c.textSecondary)
+                    }
+                    Icon(Icons.Outlined.Groups, null, tint = c.text)
                 }
-                Icon(Icons.Outlined.Groups, null, tint = c.text)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    T("Start a group", CbType.Caption, Color.White, Modifier.clip(RoundedCornerShape(50)).background(c.primary).clickable(onClick = onGroup).padding(horizontal = 12.dp, vertical = 7.dp))
+                    T("I have an invite", CbType.Caption, c.text, Modifier.clip(RoundedCornerShape(50)).background(c.surface).clickable(onClick = onJoin).padding(horizontal = 12.dp, vertical = 7.dp))
+                }
             }
 
             SectionHeader("Canteens at ${vm.university.short}", "See all", onCanteens)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 vm.canteens.forEach { ct ->
-                    Column(Modifier.width(210.dp).clickable { onCanteen(ct.id) }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        FoodImage(ct.cover, Modifier.fillMaxWidth().height(120.dp), 16.dp)
-                        T(ct.name, CbType.Title)
-                        T("${ct.minutes} min · ★ ${ct.rating} · ${ct.place}", CbType.BodyS, c.textSecondary, maxLines = 1)
+                    Column(Modifier.width(220.dp).clip(RoundedCornerShape(18.dp)).background(c.surface).clickable { onCanteen(ct.id) }) {
+                        Box {
+                            FoodImage(ct.cover, Modifier.fillMaxWidth().height(120.dp), 0.dp)
+                            Box(Modifier.padding(8.dp)) { val (t, k) = busy(ct); StatusChip(t, k) }
+                        }
+                        Column(Modifier.padding(12.dp)) {
+                            T(ct.name, CbType.Title)
+                            T("★ ${ct.rating} · ${ct.place}", CbType.BodyS, c.textSecondary, maxLines = 1)
+                        }
                     }
                 }
             }
@@ -222,11 +322,58 @@ fun HomeScreen(
                     if (i < popular.lastIndex) Sep()
                 }
             }
+
+            SectionHeader("Sweet tooth", "All desserts") { onCategory("Desserts") }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                sweets.forEach { m ->
+                    Column(Modifier.width(150.dp).clip(RoundedCornerShape(18.dp)).background(c.surface).clickable { onMeal(m.id) }) {
+                        Box {
+                            MealImage(m, Modifier.fillMaxWidth().height(110.dp), 0.dp)
+                            Box(Modifier.align(Alignment.BottomEnd).padding(8.dp)) { AddFab { if (!vm.addToCart(CartLine(m))) pending = CartLine(m) } }
+                            if (m.isNew) Box(Modifier.padding(8.dp)) { StatusChip("New", ChipKind.Warning) }
+                        }
+                        Column(Modifier.padding(10.dp)) {
+                            T(m.name, CbType.Title, maxLines = 1)
+                            T(tg(m.price) + "  ★ " + "%.1f".format(m.rating), CbType.BodyS, c.textSecondary)
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(4.dp))
         }
         if (vm.cartCount > 0) {
             Box(Modifier.padding(horizontal = 18.dp, vertical = 8.dp)) {
                 CbButton("Cart · ${vm.cartCount} items", onCart, BtnKind.Primary, tg(vm.subtotal))
+            }
+        }
+    }
+    CartConflict(vm, pending, { pending = null }, { pending = null })
+}
+
+// ---------- category ----------
+@Composable
+fun CategoryScreen(vm: AppViewModel, label: String, onBack: () -> Unit, onMeal: (String) -> Unit) {
+    val cat = Catalog.categories.firstOrNull { it.label == label }
+    val keys = cat?.keys ?: listOf(label)
+    var pending by remember { mutableStateOf<CartLine?>(null) }
+    var sort by rememberSaveable { mutableStateOf("Popular") }
+    val list0 = vm.canteens.flatMap { Catalog.mealsOf(it.id) }.filter { it.category in keys && vm.visible(it) }
+    val list = when (sort) { "Cheapest" -> list0.sortedBy { it.price }; "Top rated" -> list0.sortedByDescending { it.rating }; else -> list0.sortedByDescending { it.ordersToday } }
+    Screen(label, onBack) {
+        if (cat != null) Box(Modifier.fillMaxWidth().height(140.dp).clip(RoundedCornerShape(20.dp))) {
+            FoodImage(cat.image, Modifier.fillMaxSize(), 0.dp)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x001F2A44), Color(0xCC1F2A44)))))
+            Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+                T(label, CbType.DisplayS, Color.White)
+                T("${list.size} meals in ${vm.university.short} canteens", CbType.BodyS, Color.White)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Popular", "Cheapest", "Top rated").forEach { s -> Pill(s, sort == s, { sort = s }) } }
+        if (list.isEmpty()) EmptyState(Icons.Outlined.SearchOff, "Nothing here yet", "Try another category or turn off food preferences in Profile.")
+        else ListGroup {
+            list.forEachIndexed { i, m ->
+                MealRow(m, vm, showCanteen = true, onOpen = { onMeal(m.id) }, onQuickAdd = { if (!vm.addToCart(CartLine(m))) pending = CartLine(m) })
+                if (i < list.lastIndex) Sep()
             }
         }
     }
@@ -386,8 +533,9 @@ fun MealScreen(vm: AppViewModel, mealId: String, onBack: () -> Unit, onAdded: ()
     val fav = meal.id in vm.favourites
     Column(Modifier.fillMaxSize().background(c.bg)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Box(Modifier.fillMaxWidth().height(260.dp)) {
+            Box(Modifier.fillMaxWidth().height(300.dp)) {
                 MealImage(meal, Modifier.fillMaxSize(), 0.dp)
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x55000000), Color.Transparent, Color.Transparent))))
                 Row(Modifier.fillMaxWidth().padding(16.dp)) {
                     IconCircle(Icons.AutoMirrored.Filled.ArrowBack, "Back", onBack)
                     Spacer(Modifier.weight(1f))
@@ -397,7 +545,21 @@ fun MealScreen(vm: AppViewModel, mealId: String, onBack: () -> Unit, onAdded: ()
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 T(meal.name, CbType.DisplayL)
                 T(meal.description, CbType.Body, c.textSecondary)
-                T("${tg(meal.price)} · ${meal.kcal} kcal · ${Catalog.canteen(meal.canteenId)?.name}", CbType.Title)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    T(tg(meal.price), CbType.DisplayS)
+                    if (meal.oldPrice > 0) T(tg(meal.oldPrice), CbType.Body, c.textSecondary, strike = true)
+                    Spacer(Modifier.weight(1f))
+                    Icon(Icons.Filled.Star, null, tint = c.accent, modifier = Modifier.size(18.dp))
+                    T("%.1f".format(meal.rating) + " · ${meal.reviews} reviews", CbType.BodyS, c.textSecondary)
+                }
+                T(Catalog.canteen(meal.canteenId)?.name ?: "", CbType.BodyS, c.textSecondary)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("${meal.kcal}" to "kcal", "${meal.protein} g" to "protein", "${meal.fat} g" to "fat", "${meal.carbs} g" to "carbs").forEach { (v, k) ->
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(c.surface).padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            T(v, CbType.Title); T(k, CbType.Caption, c.textSecondary)
+                        }
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatusChip("Halal", ChipKind.Success)
                     if (meal.veg) StatusChip("Vegetarian", ChipKind.Success)
@@ -428,6 +590,39 @@ fun MealScreen(vm: AppViewModel, mealId: String, onBack: () -> Unit, onAdded: ()
                 T("Note for the kitchen", CbType.Title)
                 CbField(note, { if (it.length <= 80) note = it }, "e.g. no onion, less salt")
                 T("Allergies? Ask at ${Catalog.canteen(meal.canteenId)?.counter}. All meat is halal.", CbType.BodyS, c.textSecondary)
+                val pairs = Catalog.mealsOf(meal.canteenId).filter { it.id != meal.id && !it.soldOut && (it.category in listOf("Desserts", "Drinks", "Coffee", "Salads") ) && it.category != meal.category }.take(6)
+                if (pairs.isNotEmpty()) {
+                    T("Goes well with", CbType.Title)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pairs.forEach { p ->
+                            Column(Modifier.width(120.dp).clip(RoundedCornerShape(16.dp)).background(c.surface)) {
+                                MealImage(p, Modifier.fillMaxWidth().height(80.dp), 0.dp)
+                                Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) { T(p.name, CbType.Caption, maxLines = 1); T(tg(p.price), CbType.BodyS, c.textSecondary) }
+                                    Box(Modifier.size(28.dp).clip(CircleShape).background(c.accentSoft).clickable { if (!vm.addToCart(CartLine(p))) pending = CartLine(p) }, contentAlignment = Alignment.Center) { T("+", CbType.Title) }
+                                }
+                            }
+                        }
+                    }
+                }
+                T("Reviews", CbType.Title)
+                val reviews = when (meal.category) {
+                    "Desserts" -> listOf(Triple("Aruzhan", 5, "Fresh and not too sweet. Perfect with latte."), Triple("Dias", 4, "Big piece for this price."))
+                    "Coffee", "Drinks" -> listOf(Triple("Madina", 5, "Ready in 3 minutes, still hot when I came."), Triple("Aidar", 4, "Good, but I want oat milk."))
+                    else -> listOf(Triple("Dias", 5, "Tastes like home. Portion is big."), Triple("Aruzhan", 4, "Hot and fast. A bit salty for me."), Triple("Madina", 5, "Best lunch on campus."))
+                }
+                ListGroup {
+                    reviews.forEachIndexed { i, (who, st, txt) ->
+                        Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            kz.campusbite.app.ui.Avatar(who.take(1) + "S", i + 1, 34.dp)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row { T(who, CbType.Title, modifier = Modifier.weight(1f)); T("★".repeat(st), CbType.Caption, c.accent) }
+                                T(txt, CbType.BodyS, c.textSecondary)
+                            }
+                        }
+                        if (i < reviews.lastIndex) Sep()
+                    }
+                }
             }
         }
         Row(

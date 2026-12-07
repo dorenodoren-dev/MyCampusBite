@@ -123,6 +123,8 @@ data class GroupOrder(
     val stage: GroupStage = GroupStage.COLLECTING,
     val closesAt: String,
     val orderId: Int? = null,
+    val youAreHost: Boolean = true,
+    val hostName: String = "",
 ) {
     val active: List<Member> get() = members.filter { it.status != MemberStatus.LEFT && it.status != MemberStatus.INVITED }
     val total: Int get() = active.sumOf { it.total }
@@ -197,6 +199,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
     /** When true, "Add" on a meal puts it into your part of the group cart. */
     var groupMode by mutableStateOf(false)
+    var toast by mutableStateOf<String?>(null)
+    var pendingInvite by mutableStateOf<String?>(null)
 
     val payments = listOf(
         PaymentMethod("kaspi", "Kaspi Gold •• 4417", "Default card"),
@@ -273,7 +277,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---------- cart ----------
     /** Returns false when the cart belongs to another canteen (caller shows the conflict dialog). */
     fun addToCart(line: CartLine, force: Boolean = false): Boolean {
-        if (groupMode && group != null) { addToGroup(line); return true }
+        if (groupMode && group != null) { addToGroup(line); toast = "${line.meal.name} added for you"; return true }
         val c = line.meal.canteenId
         if (cartCanteenId != null && cartCanteenId != c && cart.isNotEmpty()) {
             if (!force) return false
@@ -282,6 +286,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         cartCanteenId = c
         val i = cart.indexOfFirst { it.key == line.key }
         if (i >= 0) cart[i] = cart[i].copy(qty = cart[i].qty + line.qty) else cart.add(line)
+        toast = "${line.meal.name} added to cart"
         return true
     }
     fun changeQty(line: CartLine, delta: Int) {
@@ -386,6 +391,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun initials(n: String) = n.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifBlank { "ME" }
 
     private fun friendMeals(): List<Meal> = Catalog.mealsOf(group?.canteenId ?: "").filter { !it.soldOut }
+    private fun pick(name: String, fallbackIndex: Int): Meal? {
+        val ms = friendMeals(); if (ms.isEmpty()) return null
+        return ms.firstOrNull { it.name == name } ?: ms[fallbackIndex % ms.size]
+    }
+    private fun lines(vararg ms: Meal?) = ms.filterNotNull().map { CartLine(it) }
 
     private fun simulateFriends() {
         groupJob = viewModelScope.launch {
@@ -398,24 +408,69 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             delay(1500); setMember("aruzhan") { it.copy(status = MemberStatus.CHOOSING) }
             delay(1200); setMember("dias") { it.copy(status = MemberStatus.CHOOSING) }
             delay(1800)
-            val ms = friendMeals()
-            if (ms.isNotEmpty()) setMember("aruzhan") { it.copy(lines = listOf(CartLine(ms[4 % ms.size], large = true)), status = MemberStatus.READY) }
-            addAlert("Aruzhan joined your group order", "She added a meal and is ready.", AlertKind.GROUP)
+            setMember("aruzhan") { it.copy(lines = lines(pick("Lagman", 4)), status = MemberStatus.READY) }
+            addAlert("Aruzhan joined your group order", "She added Lagman and is ready.", AlertKind.GROUP)
             delay(2000)
-            if (ms.isNotEmpty()) setMember("dias") { it.copy(lines = listOf(CartLine(ms[3 % ms.size]), CartLine(ms[(ms.size - 2).coerceAtLeast(0)])), status = MemberStatus.READY) }
+            setMember("dias") { it.copy(lines = lines(pick("Beef pilaf", 3), pick("Latte", 8)), status = MemberStatus.READY) }
             delay(1500); setMember("madina") { it.copy(status = MemberStatus.CHOOSING) }
         }
     }
     fun remind(memberId: String) {
         viewModelScope.launch {
             delay(2500)
-            val ms = friendMeals()
             val g = group ?: return@launch
             if (g.stage != GroupStage.COLLECTING) return@launch
-            if (ms.isNotEmpty()) setMember(memberId) { m -> if (m.status == MemberStatus.LEFT) m else m.copy(lines = listOf(CartLine(ms[(ms.size / 2) % ms.size])), status = MemberStatus.READY) }
+            setMember(memberId) { m -> if (m.status == MemberStatus.LEFT) m else m.copy(lines = lines(pick("Manty, 5 pieces", 5)), status = MemberStatus.READY) }
             addAlert("Madina is ready", "She added her meal to ${g.name}.", AlertKind.GROUP)
         }
     }
+
+    // ----- friend's side: you were invited to someone else's group -----
+    fun joinAsFriend(code: String = "7KQ2") {
+        groupJob?.cancel()
+        val main = mainCanteen
+        val slot = slots()[1].first
+        val closes = runCatching { LocalTime.parse(slot, timeFmt).minusMinutes(15).format(timeFmt) }.getOrDefault(slot)
+        group = GroupOrder(
+            code = code.uppercase(), name = "IT1-2412 lunch", canteenId = main.id, pickup = slot, split = SplitMode.OWN, closesAt = closes,
+            youAreHost = false, hostName = "Aidar",
+            members = listOf(
+                Member("host", "Aidar K. (host)", "AK", 1, status = MemberStatus.READY),
+                Member("you", "You", initials(userName), 0, isYou = true, status = MemberStatus.CHOOSING),
+                Member("dias", "Dias N.", "DN", 2, status = MemberStatus.READY),
+                Member("madina", "Madina B.", "MB", 3, status = MemberStatus.CHOOSING),
+            ),
+        )
+        setMember("host") { it.copy(lines = lines(pick("Chicken pilaf combo", 0))) }
+        setMember("dias") { it.copy(lines = lines(pick("Beef pilaf", 3), pick("Latte", 8))) }
+        groupMode = true
+    }
+    /** Friend taps "I'm ready": Madina finishes, the host locks the cart and sends payment requests. */
+    fun friendReady() {
+        setMember("you") { it.copy(status = MemberStatus.READY) }
+        groupJob = viewModelScope.launch {
+            delay(1800)
+            setMember("madina") { it.copy(lines = lines(pick("Manty, 5 pieces", 5)), status = MemberStatus.READY) }
+            delay(1500)
+            updateGroup { it.copy(stage = GroupStage.PAYING) }
+            setMember("host") { it.copy(paid = true) }
+            delay(600)
+            setMember("dias") { it.copy(paid = true) }
+            val g = group ?: return@launch
+            val you = g.members.first { it.isYou }
+            notify("Pay your share: ${tg(g.shareOf(you))}", "${g.hostName} locked “${g.name}”. Pay for your meal to send it to the kitchen.")
+            addAlert("Payment request from ${g.hostName}", "Your share in ${g.name}: ${tg(g.shareOf(you))}", AlertKind.GROUP)
+        }
+    }
+    fun payMyShare() {
+        setMember("you") { it.copy(paid = true) }
+        groupJob = viewModelScope.launch {
+            delay(1500)
+            setMember("madina") { it.copy(paid = true) }
+            checkAllPaid()
+        }
+    }
+
     private fun addToGroup(line: CartLine) {
         setMember("you") { m ->
             val i = m.lines.indexOfFirst { it.key == line.key }
@@ -486,7 +541,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             notify("Group order #$id confirmed", "${lines.sumOf { it.qty }} meals, pickup at ${g.pickup}.")
         }
     }
-    fun leaveGroup() { groupJob?.cancel(); group = null; groupMode = false }
+    fun leaveGroup() { groupJob?.cancel(); group = null; groupMode = false; toast = "You left the group order" }
 
     private fun updateGroup(f: (GroupOrder) -> GroupOrder) { group = group?.let(f) }
     private fun setMember(id: String, f: (Member) -> Member) = updateGroup { g -> g.copy(members = g.members.map { if (it.id == id) f(it) else it }) }
@@ -525,13 +580,44 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (orders.any { !it.active }) return
         val cs = Catalog.canteensOf(universityId)
         val main = cs.first(); val cafe = cs.getOrElse(1) { main }
-        val m = Catalog.mealsOf(main.id); val c = Catalog.mealsOf(cafe.id)
-        if (m.size > 4 && c.size > 3) {
-            val l1 = listOf(CartLine(c[3]), CartLine(c[0]))
-            orders.add(Order(2398, cafe.id, l1, l1.sumOf { it.total }, 0, 0, l1.sumOf { it.total }, "13:10", "Kaspi Gold •• 4417", OrderStatus.PICKED_UP, "12:52", "2 Dec", rating = 5))
-            val l2 = listOf(CartLine(m[4], large = true))
-            orders.add(Order(2350, main.id, l2, l2.sumOf { it.total }, 0, 0, l2.sumOf { it.total }, "12:30", "Kaspi Gold •• 4417", OrderStatus.PICKED_UP, "12:11", "30 Nov"))
+        fun find(c: String, name: String) = Catalog.mealsOf(c).firstOrNull { it.name == name } ?: Catalog.mealsOf(c).first()
+        fun past(id: Int, c: String, ls: List<CartLine>, pickup: String, date: String, rating: Int? = null, group: String? = null, shares: List<Share> = emptyList()) {
+            val sub = ls.sumOf { it.total }
+            orders.add(Order(id, c, ls, sub, 0, 0, sub, pickup, if (group != null) "Group payment" else "Kaspi Gold •• 4417", OrderStatus.PICKED_UP, pickup, date, rating = rating, groupName = group, shares = shares, bonusEarned = sub * 5 / 100))
         }
+        val g1 = listOf(CartLine(find(main.id, "Chicken pilaf combo")), CartLine(find(main.id, "Lagman")), CartLine(find(main.id, "Beef pilaf")), CartLine(find(main.id, "Latte")), CartLine(find(main.id, "Manty, 5 pieces")))
+        past(2462, main.id, g1, "12:30", "5 Dec", 5, "IT1-2412 lunch", listOf(
+            Share("Tamirlan (you)", "TK", 0, 1800, g1.subList(0, 1)), Share("Aruzhan S.", "AS", 2, 1600, g1.subList(1, 2)),
+            Share("Dias N.", "DN", 1, 2350, g1.subList(2, 4)), Share("Madina B.", "MB", 3, 1200, g1.subList(4, 5)),
+        ))
+        past(2431, cafe.id, listOf(CartLine(find(cafe.id, "Latte")), CartLine(find(cafe.id, "Medovik"))), "10:15", "3 Dec", 5)
+        past(2398, cafe.id, listOf(CartLine(find(cafe.id, "Cappuccino")), CartLine(find(cafe.id, "Croissant"))), "13:10", "2 Dec", 4)
+        past(2350, main.id, listOf(CartLine(find(main.id, "Lagman"))), "12:30", "30 Nov")
+        past(2311, main.id, listOf(CartLine(find(main.id, "Beef pilaf")), CartLine(find(main.id, "Black tea"))), "12:45", "26 Nov", 5)
+        past(2270, cs.last().id, listOf(CartLine(Catalog.mealsOf(cs.last().id).first())), "17:20", "21 Nov")
+    }
+
+    // ---------- stats ----------
+    data class Stats(val orders: Int, val spent: Int, val weeks: List<Pair<String, Int>>, val topMeal: String, val topCanteen: String, val badges: List<Pair<String, Boolean>>)
+    fun stats(): Stats {
+        val done = orders.filter { it.status != OrderStatus.CANCELLED }
+        val weeks = listOf("Nov 17", "Nov 24", "Dec 1", "This week")
+        val byWeek = listOf(
+            done.filter { it.date in listOf("21 Nov") }.sumOf { it.total },
+            done.filter { it.date in listOf("26 Nov", "30 Nov") }.sumOf { it.total },
+            done.filter { it.date in listOf("2 Dec", "3 Dec", "5 Dec") }.sumOf { it.total },
+            done.filter { it.date == "Today" }.sumOf { it.total },
+        )
+        val top = done.flatMap { it.lines }.groupBy { it.meal.name }.maxByOrNull { e -> e.value.sumOf { it.qty } }?.key ?: "—"
+        val topC = done.groupBy { it.canteenId }.maxByOrNull { it.value.size }?.key?.let { Catalog.canteen(it)?.name } ?: "—"
+        val badges = listOf(
+            "First order" to done.isNotEmpty(),
+            "Group leader" to done.any { it.groupName != null },
+            "Sweet tooth" to done.any { o -> o.lines.any { it.meal.category == "Desserts" } },
+            "Critic" to done.count { it.rating != null } >= 3,
+            "Regular" to done.size >= 10,
+        )
+        return Stats(done.size, done.sumOf { it.total }, weeks.zip(byWeek), top, topC, badges)
     }
 
     override fun onCleared() { jobs.forEach { it.cancel() }; groupJob?.cancel() }

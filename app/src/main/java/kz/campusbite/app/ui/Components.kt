@@ -39,6 +39,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -152,10 +155,13 @@ fun CbButton(
         BtnKind.Ghost -> Color.Transparent to c.link
     }
     val shape = RoundedCornerShape(15.dp)
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val scale by androidx.compose.animation.core.animateFloatAsState(if (pressed) 0.97f else 1f, label = "press")
     Row(
-        modifier.height(52.dp).alpha(if (enabled) 1f else 0.45f).clip(shape).background(bg)
+        modifier.height(52.dp).scale(scale).alpha(if (enabled) 1f else 0.45f).clip(shape).background(bg)
             .then(if (kind == BtnKind.Secondary || kind == BtnKind.Danger) Modifier.border(1.dp, c.border, shape) else Modifier)
-            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 18.dp),
+            .clickable(interactionSource = src, indication = androidx.compose.material3.ripple(), enabled = enabled, onClick = onClick).padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (value == null) Arrangement.Center else Arrangement.SpaceBetween,
     ) {
@@ -334,8 +340,11 @@ fun Stepper(qty: Int, onMinus: () -> Unit, onPlus: () -> Unit, compact: Boolean 
 @Composable
 fun AddFab(onClick: () -> Unit) {
     val c = cb()
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val scale by androidx.compose.animation.core.animateFloatAsState(if (pressed) 0.85f else 1f, label = "fab")
     Box(
-        Modifier.size(34.dp).shadow(4.dp, CircleShape).clip(CircleShape).background(c.surface).clickable(onClick = onClick),
+        Modifier.size(34.dp).scale(scale).shadow(4.dp, CircleShape).clip(CircleShape).background(c.surface).clickable(interactionSource = src, indication = androidx.compose.material3.ripple(), onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(Icons.Filled.Add, "Add", tint = c.text, modifier = Modifier.size(20.dp)) }
 }

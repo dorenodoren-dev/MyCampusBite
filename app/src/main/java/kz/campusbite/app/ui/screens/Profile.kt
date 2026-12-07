@@ -22,6 +22,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -109,6 +112,38 @@ fun ProfileScreen(vm: AppViewModel, go: (String) -> Unit, onLoggedOut: () -> Uni
             T("${vm.bonus} pts", CbType.DisplayL.copy(fontSize = CbType.DisplayL.fontSize * 1.5f), Color.White)
             val left = (1000 - vm.bonus).coerceAtLeast(0)
             T(if (left > 0) "$left points to a free combo" else "You can get a free combo!", CbType.BodyS, Color(0xFFFFF2D4))
+        }
+        val st = remember(vm.orders.size) { vm.stats() }
+        CbCard(spacing = 10.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { T("Your food stats", CbType.Title); T("${st.orders} orders · ${kz.campusbite.app.data.tg(st.spent)}", CbType.BodyS, c.textSecondary) }
+                T("Last 4 weeks", CbType.Caption, c.textSecondary)
+            }
+            val max = (st.weeks.maxOfOrNull { it.second } ?: 1).coerceAtLeast(1)
+            Row(Modifier.fillMaxWidth().height(110.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
+                st.weeks.forEachIndexed { i, (label, v) ->
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        T(if (v > 0) "${v / 1000}.${(v % 1000) / 100}k" else "0", CbType.Caption, c.textSecondary)
+                        Box(Modifier.fillMaxWidth().height((8 + 60f * v / max).dp).clip(RoundedCornerShape(8.dp)).background(if (i == st.weeks.lastIndex) c.accent else c.primary.copy(alpha = 0.75f)))
+                        T(label, CbType.Caption, c.textSecondary, maxLines = 1)
+                    }
+                }
+            }
+            Sep()
+            KV("Favourite meal", st.topMeal)
+            KV("Favourite canteen", st.topCanteen)
+        }
+        T("Achievements", CbType.Caption, c.textSecondary)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            st.badges.forEach { (name, got) ->
+                Column(
+                    Modifier.width(96.dp).clip(RoundedCornerShape(16.dp)).background(if (got) c.accentSoft else c.surface).padding(vertical = 12.dp, horizontal = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(Icons.Outlined.Stars, null, tint = if (got) c.accent else c.border, modifier = Modifier.size(30.dp))
+                    T(name, CbType.Caption, if (got) c.text else c.textSecondary, align = TextAlign.Center, maxLines = 1)
+                }
+            }
         }
         T("Account", CbType.Caption, c.textSecondary)
         ListGroup {

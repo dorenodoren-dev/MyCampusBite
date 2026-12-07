@@ -88,7 +88,7 @@ private fun statusChip(m: Member): Pair<String, ChipKind> = when (m.status) {
 }
 
 @Composable
-fun GroupIntroScreen(vm: AppViewModel, onBack: () -> Unit, onStart: () -> Unit, onOpen: () -> Unit) {
+fun GroupIntroScreen(vm: AppViewModel, onBack: () -> Unit, onStart: () -> Unit, onOpen: () -> Unit, onJoin: () -> Unit = {}) {
     val c = cb()
     val g = vm.group
     Screen("Group order", onBack, backIcon = Icons.Filled.Close, footer = {
@@ -118,6 +118,7 @@ fun GroupIntroScreen(vm: AppViewModel, onBack: () -> Unit, onStart: () -> Unit, 
             Icon(Icons.Outlined.Stars, null, tint = c.success)
             T("Groups of 4 or more pay no service fee and earn +20 bonus points.", CbType.BodyS, c.success, Modifier.weight(1f))
         }
+        ListGroup { RowItem("Got an invite from a friend?", "Open the link or join with a code", leading = { IconBox(Icons.Outlined.PersonAdd, c.accentSoft) }, onClick = onJoin) }
     }
 }
 
@@ -215,7 +216,7 @@ fun GroupInviteScreen(vm: AppViewModel, onBack: () -> Unit, onCart: () -> Unit) 
 }
 
 @Composable
-fun GroupCartScreen(vm: AppViewModel, onBack: () -> Unit, onInvite: () -> Unit, onMenu: () -> Unit, onReview: () -> Unit, onLeft: () -> Unit) {
+fun GroupCartScreen(vm: AppViewModel, onBack: () -> Unit, onInvite: () -> Unit, onMenu: () -> Unit, onReview: () -> Unit, onLeft: () -> Unit, onTimeUp: () -> Unit = {}) {
     val c = cb()
     val g = vm.group ?: return
     var askLeave by remember { mutableStateOf(false) }
@@ -225,7 +226,7 @@ fun GroupCartScreen(vm: AppViewModel, onBack: () -> Unit, onInvite: () -> Unit, 
     val notReady = g.members.filter { !it.isYou && (it.status == MemberStatus.CHOOSING || it.status == MemberStatus.INVITED) }
     val you = g.members.first { it.isYou }
     Screen(g.name, onBack, right = { IconCircle(Icons.Outlined.PersonAdd, "Invite", onInvite) }, footer = {
-        CbButton("Review and lock cart", { if (notReady.isNotEmpty()) { askLock = true } else { onReview() } }, BtnKind.Primary, tg(g.total), enabled = you.lines.isNotEmpty())
+        CbButton("Review and lock cart", { if (notReady.isNotEmpty()) { onTimeUp() } else { onReview() } }, BtnKind.Primary, tg(g.total), enabled = you.lines.isNotEmpty())
     }, footerNote = if (you.lines.isEmpty()) "Add your own meal first" else "You can lock the cart even if someone is still choosing.") {
         CbCard(spacing = 8.dp) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -397,6 +398,152 @@ fun GroupDoneScreen(vm: AppViewModel, orderId: Int, onTrack: () -> Unit, onHome:
                 T("Everyone paid · ${tg(o.total)}", CbType.Title, modifier = Modifier.weight(1f))
             }
             if (o.bonusEarned > 0) KV("Bonus earned", "+${o.bonusEarned} pts each", vColor = c.success)
+        }
+    }
+}
+
+
+// ===================== friend's side =====================
+
+@Composable
+fun JoinGroupScreen(vm: AppViewModel, onBack: () -> Unit, onJoined: () -> Unit) {
+    val c = cb()
+    var code by rememberSaveable { mutableStateOf("7KQ2") }
+    val ct = vm.mainCanteen
+    val slot = remember { vm.slots()[1].first }
+    val closes = runCatching { java.time.LocalTime.parse(slot).minusMinutes(15).toString() }.getOrDefault(slot)
+    Screen("", onBack, backIcon = Icons.Filled.Close, footer = {
+        CbButton("Join and choose a meal", { vm.joinAsFriend(code); onJoined() }, BtnKind.Accent, enabled = code.length == 4)
+        CbButton("Not now", onBack, BtnKind.Secondary)
+    }) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            AvatarStack(listOf("AK" to 1, "DN" to 2, "MB" to 3), 54.dp)
+            T("GROUP ORDER", CbType.Caption, c.textSecondary)
+            T("Aidar invited you to “IT1-2412 lunch”", CbType.DisplayS, align = TextAlign.Center)
+        }
+        CbCard(spacing = 10.dp) {
+            KV("Canteen", "${ct.name}, ${ct.counter}")
+            KV("Pickup", "Today, $slot")
+            KV("Add your meal until", closes)
+            KV("Payment", "You pay for your meal")
+            KV("Already joined", "3 people")
+        }
+        T("Invite code", CbType.Caption, c.textSecondary)
+        CbField(code, { v -> code = v.uppercase().filter { it.isLetterOrDigit() }.take(4) }, "e.g. 7KQ2")
+        Note(Icons.Outlined.Info, "You will not be charged until Aidar locks the cart.")
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun FriendCartScreen(vm: AppViewModel, onBack: () -> Unit, onMenu: () -> Unit, onPay: () -> Unit, onLeft: () -> Unit, onDone: (Int) -> Unit) {
+    val c = cb()
+    val g = vm.group ?: return
+    val you = g.members.first { it.isYou }
+    var sheet by remember { mutableStateOf(false) }
+    LaunchedEffect(g.stage, you.paid) {
+        if (g.stage == GroupStage.PAYING && !you.paid) onPay()
+        if (g.stage == GroupStage.DONE && g.orderId != null) onDone(g.orderId)
+    }
+    Screen(g.name, onBack, footer = {
+        if (you.status == MemberStatus.READY) CbButton("Waiting for ${g.hostName} to lock the cart…", {}, BtnKind.Secondary, enabled = false)
+        else CbButton("I’m ready", { vm.friendReady() }, BtnKind.Accent, tg(you.total), enabled = you.lines.isNotEmpty())
+    }) {
+        SoftBanner(c.accentSoft) {
+            Avatar("AK", 1, 36.dp)
+            T("${g.hostName} places the order at ${g.closesAt}. You pay only for your own meal.", CbType.BodyS, modifier = Modifier.weight(1f))
+        }
+        T("Your meal", CbType.Title)
+        ListGroup {
+            you.lines.forEach { l ->
+                Column(Modifier.padding(14.dp)) { CartLineRow(l, { vm.changeGroupQty(l, -1) }, { vm.changeGroupQty(l, 1) }) }
+                Sep()
+            }
+            RowItem(if (you.lines.isEmpty()) "Choose your meal" else "Add more from the menu", "${Catalog.canteen(g.canteenId)?.name}", leading = { IconBox(Icons.Outlined.PersonAdd, c.accentSoft) }, onClick = onMenu)
+        }
+        T("Others in the group", CbType.Title)
+        ListGroup {
+            val others = g.members.filter { !it.isYou && it.status != MemberStatus.LEFT }
+            others.forEachIndexed { i, m ->
+                val (t, k) = statusChip(m)
+                RowItem(m.name, if (m.lines.isEmpty()) "Still choosing" else "${m.lines.sumOf { it.qty }} item(s)", leading = { Avatar(m.initials, m.color) }, trailing = { StatusChip(t, k) })
+                if (i < others.lastIndex) Sep()
+            }
+        }
+        CbCard { KV("Group total so far", tg(g.total), big = true) }
+        T("Leave group order", CbType.Title, c.error, Modifier.fillMaxWidth().clickable { sheet = true }, TextAlign.Center)
+    }
+    if (sheet) androidx.compose.material3.ModalBottomSheet(onDismissRequest = { sheet = false }, containerColor = c.surface) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            HeroIcon(Icons.Outlined.ErrorOutline, c.errorSoft, c.error, 80.dp)
+            T("Leave “${g.name}”?", CbType.DisplayS, align = TextAlign.Center)
+            T(if (you.lines.isEmpty()) "You haven’t added anything yet." else "Your ${you.lines.joinToString { it.meal.name }} will be removed from the group cart. You will not be charged.", CbType.Body, c.textSecondary, align = TextAlign.Center)
+            CbButton("Leave group", { sheet = false; vm.leaveGroup(); onLeft() }, BtnKind.Danger)
+            CbButton("Stay in group", { sheet = false }, BtnKind.Primary)
+        }
+    }
+}
+
+@Composable
+fun PayShareScreen(vm: AppViewModel, onBack: () -> Unit, onDone: (Int) -> Unit) {
+    val c = cb()
+    val g = vm.group ?: return
+    val you = g.members.first { it.isYou }
+    var paying by remember { mutableStateOf(false) }
+    LaunchedEffect(g.stage, g.orderId) { if (g.stage == GroupStage.DONE && g.orderId != null) onDone(g.orderId) }
+    Screen("Your share", onBack, backIcon = Icons.Filled.Close, footer = {
+        CbButton(if (paying) "Waiting for Madina…" else "Pay", { paying = true; vm.payMyShare() }, BtnKind.Accent, if (paying) null else tg(g.shareOf(you)), enabled = !paying)
+    }) {
+        CbCard(spacing = 10.dp) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Avatar("AK", 1, 48.dp)
+                T("${g.hostName} asks you to pay for your meal in “${g.name}”", CbType.Body, c.textSecondary, align = TextAlign.Center)
+                T(tg(g.shareOf(you)), CbType.DisplayL.copy(fontSize = CbType.DisplayL.fontSize * 1.4f))
+            }
+        }
+        ListGroup {
+            you.lines.forEachIndexed { i, l ->
+                RowItem(l.meal.name, "× ${l.qty}", leading = { kz.campusbite.app.ui.MealImage(l.meal, Modifier.size(48.dp), 10.dp) }, trailing = { T(tg(l.total), CbType.Title) })
+                if (i < you.lines.lastIndex) Sep()
+            }
+        }
+        ListGroup { RowItem(vm.payments.first().label, "Tap to change", leading = { IconBox(Icons.Outlined.Stars) }, trailing = null) }
+        CbCard(spacing = 8.dp) {
+            T("Group payments", CbType.Title)
+            g.active.forEach { m ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Avatar(m.initials, m.color, 30.dp); T(m.name, CbType.Body, modifier = Modifier.weight(1f))
+                    StatusChip(if (m.paid) "Paid" else "Waiting", if (m.paid) ChipKind.Success else ChipKind.Warning)
+                }
+            }
+        }
+        Note(Icons.Outlined.Place, "Pickup at ${g.pickup}, ${Catalog.canteen(g.canteenId)?.counter}. ${g.hostName} can take all meals.")
+    }
+}
+
+@Composable
+fun TimeUpScreen(vm: AppViewModel, onBack: () -> Unit, onReview: () -> Unit) {
+    val c = cb()
+    val g = vm.group ?: return
+    val late = g.members.filter { !it.isYou && (it.status == MemberStatus.CHOOSING || it.status == MemberStatus.INVITED) }
+    val names = late.joinToString { it.name.substringBefore(" ") }
+    val without = g.active.filter { it !in late }.sumOf { it.total }
+    LaunchedEffect(late.size) { if (late.isEmpty()) onReview() }
+    Screen(g.name, onBack, footer = {
+        CbButton("Order without ${if (late.size == 1) names else "them"}", { vm.dropNotReady(); onReview() }, BtnKind.Primary, tg(without))
+        CbButton("Remind and give 5 more minutes", { late.forEach { vm.remind(it.id) } }, BtnKind.Secondary)
+    }) {
+        Column(Modifier.fillMaxWidth().padding(top = 30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            HeroIcon(Icons.Outlined.Info, c.accentSoft, c.accent)
+            T("$names didn’t add a meal", CbType.DisplayS, align = TextAlign.Center)
+            T("The cart closes at ${g.closesAt}. You can give more time or order without ${if (late.size == 1) "her" else "them"}. Pickup time stays ${g.pickup}.", CbType.Body, c.textSecondary, align = TextAlign.Center)
+        }
+        ListGroup {
+            late.forEachIndexed { i, m ->
+                val (t, k) = statusChip(m)
+                RowItem(m.name, "No items yet", leading = { Avatar(m.initials, m.color) }, trailing = { StatusChip(t, k) })
+                if (i < late.lastIndex) Sep()
+            }
         }
     }
 }

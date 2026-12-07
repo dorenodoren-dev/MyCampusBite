@@ -131,9 +131,9 @@ private data class OnbPage(val img: Int, val title: String, val body: String)
 fun OnboardingScreen(vm: AppViewModel, done: () -> Unit) {
     val c = cb()
     val pages = listOf(
-        OnbPage(R.drawable.food_plov, "Every canteen of your university", "See menus, prices and waiting time of all campus canteens in one app."),
-        OnbPage(R.drawable.food_lagman, "Order before the break, skip the queue", "Choose a pickup time. Your meal is hot and waiting at the counter."),
-        OnbPage(R.drawable.food_khachapuri, "Show the QR code, take your food", "No cash, no lines. Eat with friends and split the bill in one tap."),
+        OnbPage(R.drawable.img_canteen, "Every canteen of your university", "See menus, prices and waiting time of all campus canteens in one app."),
+        OnbPage(R.drawable.img_plov, "Order before the break, skip the queue", "Choose a pickup time. Your meal is hot and waiting at the counter."),
+        OnbPage(R.drawable.img_medovik, "Show the QR code, take your food", "No cash, no lines. Eat with friends and split the bill in one tap."),
     )
     val state = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()

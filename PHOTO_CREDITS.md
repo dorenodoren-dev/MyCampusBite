@@ -1,0 +1,44 @@
+# Photo credits
+
+Food photos come from Wikimedia Commons under free licenses. Cropped and resized for the app.
+
+- **achichuk**: [File:Greek Salad from Thessaloniki.jpg](https://commons.wikimedia.org/wiki/File:Greek_Salad_from_Thessaloniki.jpg) by Armineaghayan, CC BY-SA 4.0
+- **americano**: [File:A cup of Americano in Lano Coffee (Palembang, SS).jpg](https://commons.wikimedia.org/wiki/File:A_cup_of_Americano_in_Lano_Coffee_(Palembang,_SS).jpg) by Firzafp, CC BY-SA 4.0
+- **ayran**: [File:Some ayran in copper cups.jpg](https://commons.wikimedia.org/wiki/File:Some_ayran_in_copper_cups.jpg) by bnhsu, CC BY-SA 2.0
+- **baklava**: [File:2018-04-28 Turkish baklava in Australian turkish cafe.jpg](https://commons.wikimedia.org/wiki/File:2018-04-28_Turkish_baklava_in_Australian_turkish_cafe.jpg) by Maksym Kozlenko, CC BY-SA 4.0
+- **baursak**: [File:Boortsog 2.JPG](https://commons.wikimedia.org/wiki/File:Boortsog_2.JPG) by Brücke-Osteuropa, Public domain
+- **beshbarmak**: [File:Бешбармак - казахское национальное блюдо.jpg](https://commons.wikimedia.org/wiki/File:%D0%91%D0%B5%D1%88%D0%B1%D0%B0%D1%80%D0%BC%D0%B0%D0%BA_-_%D0%BA%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D0%BA%D0%BE%D0%B5_%D0%BD%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5_%D0%B1%D0%BB%D1%8E%D0%B4%D0%BE.jpg) by NataAllice, CC BY-SA 4.0
+- **borscht**: [File:Borscht with bread.jpg](https://commons.wikimedia.org/wiki/File:Borscht_with_bread.jpg) by Juerg Vollmer from Zürich, Schweiz, CC BY-SA 2.0
+- **brownie**: [File:Chocolate brownies without table.jpg](https://commons.wikimedia.org/wiki/File:Chocolate_brownies_without_table.jpg) by unknown, CC BY-SA 3.0
+- **cafe**: [File:2019 02 Awesome Coffee Shop in Korat.jpg](https://commons.wikimedia.org/wiki/File:2019_02_Awesome_Coffee_Shop_in_Korat.jpg) by Takeaway, CC BY-SA 4.0
+- **canteen**: [File:Keble College Dining Hall 2, Oxford, UK - Diliff.jpg](https://commons.wikimedia.org/wiki/File:Keble_College_Dining_Hall_2,_Oxford,_UK_-_Diliff.jpg) by Diliff, CC BY-SA 3.0
+- **cappuccino**: [File:A cup of cappuccino at Indooroopilly Shopping Centre.JPG](https://commons.wikimedia.org/wiki/File:A_cup_of_cappuccino_at_Indooroopilly_Shopping_Centre.JPG) by Kgbo, CC BY-SA 4.0
+- **chakchak**: [File:Chak-chak01.jpg](https://commons.wikimedia.org/wiki/File:Chak-chak01.jpg) by Panpanchik, CC BY 4.0
+- **cheesecake**: [File:Mondays at Il Forno - Cheesecake with strawberry sauce.jpg](https://commons.wikimedia.org/wiki/File:Mondays_at_Il_Forno_-_Cheesecake_with_strawberry_sauce.jpg) by Alex Dugger, CC BY 2.0
+- **croissant**: [File:Croissant In Austria.jpg](https://commons.wikimedia.org/wiki/File:Croissant_In_Austria.jpg) by בר, CC BY-SA 3.0
+- **doner_bread**: [File:Döner Kebab auf Teller.jpg](https://commons.wikimedia.org/wiki/File:D%C3%B6ner_Kebab_auf_Teller.jpg) by Anton Porsche, CC BY 4.0
+- **doner_plate**: [File:Pork and chicken doner kebab with salad Pitta Corner Wood Green High Road Haringey London England.jpg](https://commons.wikimedia.org/wiki/File:Pork_and_chicken_doner_kebab_with_salad_Pitta_Corner_Wood_Green_High_Road_Haringey_London_England.jpg) by Acabashi, CC BY-SA 4.0
+- **foodcourt**: [File:Food court in the Salmon Run Mall.jpg](https://commons.wikimedia.org/wiki/File:Food_court_in_the_Salmon_Run_Mall.jpg) by Lallint, CC0
+- **fries**: [File:Truffle oil french fries (33024792848).jpg](https://commons.wikimedia.org/wiki/File:Truffle_oil_french_fries_(33024792848).jpg) by Tony Webster from Minneapolis, Minnesota, United States, CC BY-SA 2.0
+- **grill**: [File:Bonefish Grill restaurant interior in Marlton, New Jersey 03.jpg](https://commons.wikimedia.org/wiki/File:Bonefish_Grill_restaurant_interior_in_Marlton,_New_Jersey_03.jpg) by Harrison Keely, CC BY 4.0
+- **icecream**: [File:Crumble and ice cream at Black Horse Inn, Nuthurst, West Sussex, England.jpg](https://commons.wikimedia.org/wiki/File:Crumble_and_ice_cream_at_Black_Horse_Inn,_Nuthurst,_West_Sussex,_England.jpg) by Acabashi, CC BY-SA 4.0
+- **khachapuri**: [File:2019-07-17 Khachapuri (Adjaruli) served at Georgian Restaurant in Kyiv.jpg](https://commons.wikimedia.org/wiki/File:2019-07-17_Khachapuri_(Adjaruli)_served_at_Georgian_Restaurant_in_Kyiv.jpg) by Maksym Kozlenko, CC BY-SA 4.0
+- **lagman**: [File:Mixed noodles with sautéed lamb and chili at Bayingolin Jinsite, Beijing (20210408172244).jpg](https://commons.wikimedia.org/wiki/File:Mixed_noodles_with_saut%C3%A9ed_lamb_and_chili_at_Bayingolin_Jinsite,_Beijing_(20210408172244).jpg) by N509FZ, CC BY-SA 4.0
+- **latte**: [File:Latte art.jpg](https://commons.wikimedia.org/wiki/File:Latte_art.jpg) by Mortefot from Flickr, CC BY-SA 2.0
+- **lemonade**: [File:Pink lemonade in personalized mason jar glass mugs and raspberries on a table with heart napkin (16380437321).jpg](https://commons.wikimedia.org/wiki/File:Pink_lemonade_in_personalized_mason_jar_glass_mugs_and_raspberries_on_a_table_with_heart_napkin_(16380437321).jpg) by Personal Creations, CC BY 2.0
+- **lentil**: [File:Lentil Soup - Schnitzel & Co. 2026-05-16.jpg](https://commons.wikimedia.org/wiki/File:Lentil_Soup_-_Schnitzel_%26_Co._2026-05-16.jpg) by Andy Li, CC0
+- **manty**: [File:Manti 1.jpg](https://commons.wikimedia.org/wiki/File:Manti_1.jpg) by Scudsvlad, CC BY-SA 4.0
+- **medovik**: [File:Pastel ruso de miel.JPG](https://commons.wikimedia.org/wiki/File:Pastel_ruso_de_miel.JPG) by Wotancito, CC BY-SA 4.0
+- **napoleon**: [File:Mille-feuille 20100916.jpg](https://commons.wikimedia.org/wiki/File:Mille-feuille_20100916.jpg) by Georges Seguin (Okki), CC BY-SA 3.0
+- **pepperoni**: [File:Pepperoni Pizza from Fellini’s Pizza.jpg](https://commons.wikimedia.org/wiki/File:Pepperoni_Pizza_from_Fellini%E2%80%99s_Pizza.jpg) by BullDawg2021, CC BY 4.0
+- **pide**: [File:2019-07-27 Turkish pide with cheese at Istanbul restaurant.jpg](https://commons.wikimedia.org/wiki/File:2019-07-27_Turkish_pide_with_cheese_at_Istanbul_restaurant.jpg) by Maksym Kozlenko, CC BY-SA 4.0
+- **pizza**: [File:Margherita Originale.JPG](https://commons.wikimedia.org/wiki/File:Margherita_Originale.JPG) by Mario56, CC BY-SA 3.0
+- **plov**: [File:Uzbekistan style plov in Japan.jpg](https://commons.wikimedia.org/wiki/File:Uzbekistan_style_plov_in_Japan.jpg) by 赤猫法師, CC BY-SA 4.0
+- **rulet**: [File:Sri Lankan Swiss roll.jpg](https://commons.wikimedia.org/wiki/File:Sri_Lankan_Swiss_roll.jpg) by AntanO, CC BY-SA 4.0
+- **salad**: [File:Flickr - cyclonebill - Græsk salat.jpg](https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Gr%C3%A6sk_salat.jpg) by cyclonebill, CC BY-SA 2.0
+- **samsa**: [File:Samsas at Gülhan Restaurant, Beijing (20210402171423).jpg](https://commons.wikimedia.org/wiki/File:Samsas_at_G%C3%BClhan_Restaurant,_Beijing_(20210402171423).jpg) by N509FZ, CC BY-SA 4.0
+- **shashlik**: [File:Shashlik.jpg](https://commons.wikimedia.org/wiki/File:Shashlik.jpg) by Игоревич, Public domain
+- **shawarma**: [File:Handmade Chicken Shawarma Wrap - Lavash.jpg](https://commons.wikimedia.org/wiki/File:Handmade_Chicken_Shawarma_Wrap_-_Lavash.jpg) by Andy Li, CC0
+- **shorpa**: [File:Yerevan, Lamb and mutton curry, Armenian cuisine, Armenia.jpg](https://commons.wikimedia.org/wiki/File:Yerevan,_Lamb_and_mutton_curry,_Armenian_cuisine,_Armenia.jpg) by Vyacheslav Argenberg, CC BY 4.0
+- **syrniki**: [File:Syrniki6.jpg](https://commons.wikimedia.org/wiki/File:Syrniki6.jpg) by Tatyana Morozyuk, color processing by Off-shell, CC BY-SA 3.0
+- **tea**: [File:A cup of black tea from Srimangal Bangladesh.jpg](https://commons.wikimedia.org/wiki/File:A_cup_of_black_tea_from_Srimangal_Bangladesh.jpg) by Sm faysal, CC BY-SA 4.0

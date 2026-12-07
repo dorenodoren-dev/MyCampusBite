@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.QrCodeScanner
@@ -66,10 +67,20 @@ class MainActivity : ComponentActivity() {
                 statusBarStyle = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
                 navigationBarStyle = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
             ) }
+            androidx.compose.runtime.LaunchedEffect(Unit) { inviteFrom(intent)?.let { vm.pendingInvite = it } }
             CampusBiteTheme(dark) { App(vm) }
         }
     }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
 }
+
+/** https://campusbite.kz/g/7KQ2 → "7KQ2" */
+fun inviteFrom(intent: android.content.Intent?): String? =
+    intent?.data?.takeIf { it.host == "campusbite.kz" && it.path?.startsWith("/g/") == true }?.lastPathSegment
 
 private val tabs = listOf("home", "orders", "scan", "alerts", "profile")
 
@@ -104,9 +115,12 @@ fun App(vm: AppViewModel) {
                     HomeScreen(
                         vm, onSearch = { nav.navigate("search") }, onAlerts = { nav.tab("alerts") }, onCanteens = { nav.navigate("canteens") },
                         onCanteen = { nav.navigate("menu/$it") }, onMeal = { nav.navigate("meal/$it") }, onTrack = { nav.navigate("tracking/$it") },
-                        onGroup = { nav.navigate("group/intro") }, onFavourites = { nav.navigate("favourites") }, onCart = { nav.navigate("cart") },
+                        onGroup = { nav.navigate(if (vm.group != null && vm.group?.stage != kz.campusbite.app.data.GroupStage.DONE) "group/cart" else "group/intro") },
+                        onFavourites = { nav.navigate("favourites") }, onCart = { nav.navigate("cart") },
+                        onCategory = { nav.navigate("category/${android.net.Uri.encode(it)}") }, onJoin = { nav.navigate("group/join") },
                     )
                 }
+                composable("category/{label}") { e -> CategoryScreen(vm, e.arguments?.getString("label") ?: "", back) { nav.navigate("meal/$it") } }
                 composable("search") { SearchScreen(vm, back) { nav.navigate("meal/$it") } }
                 composable("canteens") { CanteensScreen(vm, back, { nav.navigate("menu/$it") }, { nav.navigate("uni") }) }
                 composable("menu/{id}") { e ->
@@ -158,11 +172,18 @@ fun App(vm: AppViewModel) {
                 composable("help") { HelpScreen(back) { nav.navigate("support") } }
                 composable("support") { ContactSupportScreen(vm, back) }
 
-                composable("group/intro") { GroupIntroScreen(vm, back, { nav.navigate("group/setup") }, { nav.navigate("group/cart") }) }
+                composable("group/intro") { GroupIntroScreen(vm, back, { nav.navigate("group/setup") }, { nav.navigate("group/cart") }, { nav.navigate("group/join") }) }
+                composable("group/join") { JoinGroupScreen(vm, back) { nav.navigate("group/cart") { popUpTo("group/join") { inclusive = true } } } }
+                composable("group/share") { PayShareScreen(vm, back) { id -> nav.navigate("group/done/$id") { popUpTo("home") } } }
+                composable("group/timeup") { TimeUpScreen(vm, back) { nav.navigate("group/review") { popUpTo("group/cart") } } }
                 composable("group/setup") { GroupSetupScreen(vm, back) { nav.navigate("group/invite") { popUpTo("group/intro") { inclusive = true } } } }
                 composable("group/invite") { GroupInviteScreen(vm, back) { nav.navigate("group/cart") { popUpTo("group/invite") { inclusive = true } } } }
                 composable("group/cart") {
-                    GroupCartScreen(vm, back, { nav.navigate("group/invite") }, { nav.navigate("menu/${vm.group?.canteenId}") }, { nav.navigate("group/review") }) { nav.home() }
+                    if (vm.group?.youAreHost == false) {
+                        FriendCartScreen(vm, back, { nav.navigate("menu/${vm.group?.canteenId}") }, { nav.navigate("group/share") }, { nav.home() }) { id -> nav.navigate("group/done/$id") { popUpTo("home") } }
+                    } else {
+                        GroupCartScreen(vm, back, { nav.navigate("group/invite") }, { nav.navigate("menu/${vm.group?.canteenId}") }, { nav.navigate("group/review") }, { nav.home() }) { nav.navigate("group/timeup") }
+                    }
                 }
                 composable("group/review") { GroupReviewScreen(vm, back) { nav.navigate("group/pay") } }
                 composable("group/pay") { GroupPaymentsScreen(vm, back) { id -> nav.navigate("group/done/$id") { popUpTo("home") } } }
@@ -171,6 +192,26 @@ fun App(vm: AppViewModel) {
                     GroupDoneScreen(vm, id, { nav.navigate("tracking/$id") { popUpTo("home") } }) { nav.home() }
                 }
             }
+        }
+        val toast = vm.toast
+        androidx.compose.runtime.LaunchedEffect(toast) { if (toast != null) { kotlinx.coroutines.delay(1800); vm.toast = null } }
+        androidx.compose.animation.AnimatedVisibility(
+            visible = toast != null,
+            enter = androidx.compose.animation.slideInVertically { it } + fadeIn(),
+            exit = androidx.compose.animation.slideOutVertically { it } + fadeOut(),
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp).shadow(8.dp, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(Color(0xFF1F2A44)).padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(androidx.compose.material.icons.Icons.Outlined.CheckCircle, null, tint = c.accent)
+                T(vm.toast ?: "", CbType.Title, Color.White, Modifier.weight(1f), maxLines = 1)
+                if (vm.cartCount > 0 && route != "cart") T("Cart", CbType.Title, c.accent, Modifier.clickable { vm.toast = null; nav.navigate("cart") })
+            }
+        }
+        androidx.compose.runtime.LaunchedEffect(route, vm.pendingInvite) {
+            if (route == "home" && vm.pendingInvite != null) { vm.pendingInvite = null; nav.navigate("group/join") }
         }
         if (route in tabs) BottomBar(route ?: "home", vm.unreadAlerts) { nav.tab(it) }
     }
