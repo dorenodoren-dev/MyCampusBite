@@ -614,8 +614,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             "First order" to done.isNotEmpty(),
             "Group leader" to done.any { it.groupName != null },
             "Sweet tooth" to done.any { o -> o.lines.any { it.meal.category == "Desserts" } },
-            "Critic" to done.count { it.rating != null } >= 3,
-            "Regular" to done.size >= 10,
+            "Critic" to (done.count { it.rating != null } >= 3),
+            "Regular" to (done.size >= 10),
         )
         return Stats(done.size, done.sumOf { it.total }, weeks.zip(byWeek), top, topC, badges)
     }
