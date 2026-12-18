@@ -131,7 +131,7 @@ fun ProfileScreen(vm: AppViewModel, go: (String) -> Unit, onLoggedOut: () -> Uni
             }
             Sep()
             KV("Favourite meal", st.topMeal)
-            KV("Favourite canteen", st.topCanteen)
+            KV("Favourite café", st.topCanteen)
         }
         T("Achievements", CbType.Caption, c.textSecondary)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -184,11 +184,11 @@ fun PersonalInfoScreen(vm: AppViewModel, onBack: () -> Unit) {
         CbField(name, { name = it; saved = false }, "Name Surname", Icons.Outlined.Person)
         T("Group", CbType.Caption, c.textSecondary)
         CbField(grp, { grp = it.uppercase(); saved = false }, "e.g. IT1-2412", Icons.Outlined.School)
-        T("Phone (for the canteen, optional)", CbType.Caption, c.textSecondary)
+        T("Phone (for the café, optional)", CbType.Caption, c.textSecondary)
         CbField(phone, { phone = it; saved = false }, "+7 7__ ___ __ __", Icons.Outlined.Phone, KeyboardType.Phone)
         T("Email", CbType.Caption, c.textSecondary)
         CbCard(padding = 14.dp) { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Icon(Icons.Outlined.Email, null, tint = c.textSecondary); T(vm.email.ifBlank { "Not set" }, CbType.Body) } }
-        Note(Icons.Outlined.Person, "Your name is shown to friends in group orders and to the canteen staff.")
+        Note(Icons.Outlined.Person, "Your name is shown to friends in group orders and to the café staff.")
     }
 }
 
@@ -205,7 +205,7 @@ fun MyUniversityScreen(vm: AppViewModel, onBack: () -> Unit, onChange: () -> Uni
                 Row { T(u.city, CbType.BodyS, Color.White); T(" · ", CbType.BodyS, Color.White); T(u.students, CbType.BodyS, Color.White) }
             }
         }
-        T("Canteens", CbType.Title)
+        T("Cafés", CbType.Title)
         ListGroup {
             vm.canteens.forEachIndexed { i, ct ->
                 RowItem(ct.name, "${ct.place} · until ${ct.openUntil}", leading = { FoodImage(ct.cover, Modifier.size(44.dp), 12.dp) }, onClick = { onCanteen(ct.id) })
@@ -256,10 +256,10 @@ fun PreferencesScreen(vm: AppViewModel, onBack: () -> Unit) {
         ListGroup {
             RowItem("Vegetarian only", "Show meals without meat and fish", leading = { IconBox(Icons.Outlined.Eco, c.successSoft, c.success) }, trailing = { Toggle("vegetarian" in vm.filters) { vm.toggleFilter("vegetarian") } }); Sep()
             RowItem("No spicy food", "Hide lagman, pepperoni and other spicy meals", leading = { IconBox(Icons.Outlined.LocalFireDepartment, c.errorSoft, c.error) }, trailing = { Toggle("nospicy" in vm.filters) { vm.toggleFilter("nospicy") } }); Sep()
-            RowItem("Halal", "All meat in campus canteens is halal", leading = { IconBox(Icons.Outlined.Tune) }, trailing = { Toggle(true) {} })
+            RowItem("Halal", "All meat in our cafés is halal", leading = { IconBox(Icons.Outlined.Tune) }, trailing = { Toggle(true) {} })
         }
         val hidden = vm.canteens.flatMap { Catalog.mealsOf(it.id) }.count { !vm.visible(it) }
-        if (hidden > 0) Note(Icons.Outlined.Tune, "$hidden meals are hidden in ${vm.university.short} canteens.")
+        if (hidden > 0) Note(Icons.Outlined.Tune, "$hidden meals are hidden in cafés near ${vm.university.short}.")
     }
 }
 
@@ -364,7 +364,7 @@ fun ScanScreen(vm: AppViewModel, onFound: () -> Unit) {
     val tr = rememberInfiniteTransition(label = "scan")
     val y by tr.animateFloat(0f, 1f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "line")
     Screen("Scan QR") {
-        T("Scan the QR code on your table to order to it, or at the canteen entrance to open the menu.", CbType.Body, c.textSecondary)
+        T("Scan the QR code on your table to order to it, or at the café entrance to open the menu.", CbType.Body, c.textSecondary)
         BoxWithConstraints(Modifier.fillMaxWidth().height(320.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF0F1420)), contentAlignment = Alignment.Center) {
             val side = 220.dp
             Box(Modifier.size(side).border(3.dp, c.accent, RoundedCornerShape(20.dp)))
@@ -385,7 +385,7 @@ fun TableFoundScreen(vm: AppViewModel, onBack: () -> Unit, onMenu: (String) -> U
         T("${ct.name} · Table ${vm.table ?: "12"}", CbType.DisplayS)
         T("Order from your seat. We bring the meal to your table when it is ready, no need to stand at the counter.", CbType.Body, c.textSecondary)
         CbCard(spacing = 6.dp) {
-            KV("Canteen", "${ct.name}, ${vm.university.short}")
+            KV("Café", "${ct.name}, ${vm.university.short}")
             KV("Table", vm.table ?: "12")
             KV("Waiting time", "about ${ct.minutes} min")
         }

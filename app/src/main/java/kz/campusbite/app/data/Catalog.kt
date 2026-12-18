@@ -207,25 +207,25 @@ object Catalog {
 
     private data class CanteenTpl(val key: String, val name: String, val place: String, val rating: Double, val min: Int, val until: String, val counter: String, val cover: Int, val menu: List<MealTpl>)
 
+    // Real cafés and restaurants in Almaty and Astana near each university (pickup). Menus are demo.
     private val canteenTpls = mapOf(
         "kaznu" to listOf(
-            CanteenTpl("main", "Main canteen", "Main building, 1st floor", 4.8, 10, "18:00", "counter 2", R.drawable.img_canteen, kitchenMenu),
-            CanteenTpl("library", "Library café", "Library, ground floor", 4.6, 5, "18:00", "café counter", R.drawable.img_cafe, cafeMenu),
-            CanteenTpl("grill", "Grill corner", "Sports block", 4.5, 15, "20:00", "window 1", R.drawable.img_grill, grillMenu),
+            CanteenTpl("qaganat", "Qaganat", "Bostandyk district, Almaty", 4.6, 15, "23:00", "pickup counter", R.drawable.img_lagman, kitchenMenu),
+            CanteenTpl("coffeeboom", "Coffee Boom", "Bostandyk district, Almaty", 4.5, 8, "22:00", "pickup counter", R.drawable.img_cappuccino, cafeMenu),
+            CanteenTpl("marmaris", "Marmaris", "Bostandyk district, Almaty", 4.7, 15, "23:00", "pickup counter", R.drawable.img_doner_plate, grillMenu),
         ),
         "nu" to listOf(
-            CanteenTpl("main", "Main dining hall", "Block C1, ground floor", 4.7, 10, "21:00", "counter 3", R.drawable.img_canteen, kitchenMenu),
-            CanteenTpl("atrium", "Atrium food court", "Atrium, 2nd floor", 4.6, 8, "22:00", "window 2", R.drawable.img_foodcourt, grillMenu),
-            CanteenTpl("cafe", "Library café", "Library, 1st floor", 4.5, 5, "20:00", "café counter", R.drawable.img_cafe, cafeMenu),
+            CanteenTpl("kishlak", "Kishlak", "Kabanbay Batyr Ave, Astana", 4.9, 15, "23:00", "pickup counter", R.drawable.img_plov, kitchenMenu),
+            CanteenTpl("coffeeboom", "Coffee Boom", "Yesil district, Astana", 4.5, 8, "22:00", "pickup counter", R.drawable.img_cappuccino, cafeMenu),
         ),
         "sdu" to listOf(
-            CanteenTpl("main", "SDU canteen", "Main block, floor -1", 4.6, 12, "18:00", "counter 1", R.drawable.img_canteen, kitchenMenu),
-            CanteenTpl("coffee", "Coffee point", "Block F, 1st floor", 4.7, 4, "19:00", "café counter", R.drawable.img_cafe, cafeMenu),
+            CanteenTpl("qaganat", "Qaganat", "Nauryzbay district, Almaty", 4.6, 15, "23:00", "pickup counter", R.drawable.img_lagman, kitchenMenu),
+            CanteenTpl("coffeeboom", "Coffee Boom", "Nauryzbay district, Almaty", 4.5, 8, "22:00", "pickup counter", R.drawable.img_cappuccino, cafeMenu),
         ),
         "iitu" to listOf(
-            CanteenTpl("main", "IITU canteen", "Main building, 1st floor", 4.5, 10, "18:00", "counter 1", R.drawable.img_canteen, kitchenMenu),
-            CanteenTpl("grill", "Student center grill", "Student center", 4.4, 12, "20:00", "window 1", R.drawable.img_grill, grillMenu),
-            CanteenTpl("coffee", "Coffee point", "Lobby", 4.6, 4, "19:00", "café counter", R.drawable.img_cafe, cafeMenu),
+            CanteenTpl("qaganat", "Qaganat", "Almaly district, Almaty", 4.4, 15, "23:00", "pickup counter", R.drawable.img_lagman, kitchenMenu),
+            CanteenTpl("marmaris", "Marmaris", "Bostandyk district, Almaty", 4.7, 15, "23:00", "pickup counter", R.drawable.img_doner_plate, grillMenu),
+            CanteenTpl("coffeeboom", "Coffee Boom", "Almaly district, Almaty", 4.5, 8, "22:00", "pickup counter", R.drawable.img_cappuccino, cafeMenu),
         ),
     )
 

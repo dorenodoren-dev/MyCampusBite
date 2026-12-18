@@ -87,11 +87,11 @@ import kz.campusbite.app.ui.theme.CbType
 @Composable
 fun CartConflict(vm: AppViewModel, pending: CartLine?, onDismiss: () -> Unit, onDone: () -> Unit) {
     if (pending == null) return
-    val from = Catalog.canteen(vm.cartCanteenId ?: "")?.name ?: "another canteen"
+    val from = Catalog.canteen(vm.cartCanteenId ?: "")?.name ?: "another café"
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { T("Start a new cart?", CbType.DisplayS) },
-        text = { T("Your cart has meals from $from. One order can come from one canteen only. Clear the cart and add ${pending.meal.name}?", CbType.Body, cb().textSecondary) },
+        text = { T("Your cart has meals from $from. One order can come from one café only. Clear the cart and add ${pending.meal.name}?", CbType.Body, cb().textSecondary) },
         confirmButton = { TextButton({ vm.addToCart(pending, force = true); onDone() }) { T("Start new cart", CbType.Title, cb().error) } },
         dismissButton = { TextButton(onDismiss) { T("Keep my cart", CbType.Title) } },
         containerColor = cb().surface,
@@ -299,7 +299,7 @@ fun HomeScreen(
                 }
             }
 
-            SectionHeader("Canteens at ${vm.university.short}", "See all", onCanteens)
+            SectionHeader("Cafés near ${vm.university.short}", "See all", onCanteens)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 vm.canteens.forEach { ct ->
                     Column(Modifier.width(220.dp).clip(RoundedCornerShape(18.dp)).background(c.surface).clickable { onCanteen(ct.id) }) {
@@ -405,7 +405,7 @@ fun CategoryScreen(vm: AppViewModel, label: String, onBack: () -> Unit, onMeal: 
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x001F2A44), Color(0xCC1F2A44)))))
             Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
                 T(label, CbType.DisplayS, Color.White)
-                T("${list.size} meals in ${vm.university.short} canteens", CbType.BodyS, Color.White)
+                T("${list.size} meals in cafés near ${vm.university.short}", CbType.BodyS, Color.White)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Popular", "Cheapest", "Top rated").forEach { s -> Pill(s, sort == s, { sort = s }) } }
@@ -431,7 +431,7 @@ fun SearchScreen(vm: AppViewModel, onBack: () -> Unit, onMeal: (String) -> Unit)
     val all = vm.canteens.flatMap { Catalog.mealsOf(it.id) }.filter { vm.visible(it) }
     val res = if (q.isBlank()) emptyList() else all.filter { it.name.contains(q, true) || it.description.contains(q, true) || it.category.contains(q, true) }
     Screen("Search", onBack) {
-        CbField(q, { q = it }, "Meal, drink or canteen", Icons.Outlined.Search, modifier = Modifier.focusRequester(focus))
+        CbField(q, { q = it }, "Meal, drink or café", Icons.Outlined.Search, modifier = Modifier.focusRequester(focus))
         if (q.isBlank()) {
             T("Popular searches", CbType.Title)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -457,7 +457,7 @@ fun SearchScreen(vm: AppViewModel, onBack: () -> Unit, onMeal: (String) -> Unit)
 @Composable
 fun CanteensScreen(vm: AppViewModel, onBack: () -> Unit, onCanteen: (String) -> Unit, onChangeUni: () -> Unit) {
     val c = cb()
-    Screen("Canteens", onBack) {
+    Screen("Cafés", onBack) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             T(vm.university.name, CbType.BodyS, c.textSecondary, Modifier.weight(1f))
             T("Change", CbType.Title, c.link, Modifier.clickable(onClick = onChangeUni))
@@ -479,6 +479,7 @@ fun CanteensScreen(vm: AppViewModel, onBack: () -> Unit, onCanteen: (String) -> 
                 }
             }
         }
+        kz.campusbite.app.ui.Note(Icons.Outlined.Schedule, "Demo menus: prices and dishes are examples, not the real menu.")
     }
 }
 
@@ -509,7 +510,7 @@ fun MenuScreen(vm: AppViewModel, canteenId: String, onBack: () -> Unit, onMeal: 
                 ) {
                     T(ct.name, CbType.DisplayS)
                     if (ct.restaurant) Row { T(ct.cuisine, CbType.BodyS, c.textSecondary); T(" · ${ct.place}, Almaty", CbType.BodyS, c.textSecondary) }
-                    else T("${ct.place}, ${vm.university.short}", CbType.BodyS, c.textSecondary)
+                    else T(ct.place, CbType.BodyS, c.textSecondary)
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                         Column { T("★ ${ct.rating}", CbType.Title); T("rating", CbType.BodyS, c.textSecondary) }

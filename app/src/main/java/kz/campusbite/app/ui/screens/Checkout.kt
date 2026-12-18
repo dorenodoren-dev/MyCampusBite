@@ -93,7 +93,7 @@ fun CartScreen(vm: AppViewModel, onBack: () -> Unit, onPromo: () -> Unit, onChec
     val ct = Catalog.canteen(vm.cartCanteenId ?: "")
     if (vm.cart.isEmpty() || ct == null) {
         Screen("Your cart", onBack) {
-            EmptyState(Icons.Outlined.ShoppingBag, "Your cart is empty", "Add a meal from any canteen. We keep it warm until your pickup time.") {
+            EmptyState(Icons.Outlined.ShoppingBag, "Your cart is empty", "Add a meal from any café. We keep it warm until your pickup time.") {
                 CbButton("Go to menu", onHome, BtnKind.Accent)
             }
         }

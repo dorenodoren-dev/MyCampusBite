@@ -591,7 +591,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---------- demo history ----------
     private fun seed() {
         seedOrdersIfEmpty(force = false)
-        addAlert("Library café closes at 18:00", "Order coffee before 17:45 to pick it up today.", AlertKind.INFO)
+        addAlert("Coffee Boom closes at 22:00", "Order coffee before 21:45 to pick it up today.", AlertKind.INFO)
         addAlert("Combo week: 10% off", "Use STUDENT10 at checkout for any combo.", AlertKind.PROMO)
         alerts[1] = alerts[1].copy(read = true)
     }

@@ -282,7 +282,7 @@ fun RateScreen(vm: AppViewModel, orderId: Int, onBack: () -> Unit, onDone: () ->
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 opts.forEach { t -> Pill(t, t in tags, { tags = if (t in tags) tags - t else tags + t }) }
             }
-            CbField(comment, { comment = it }, "Tell the canteen more (optional)", singleLine = false)
+            CbField(comment, { comment = it }, "Tell the café more (optional)", singleLine = false)
         }
     }
 }
@@ -295,7 +295,7 @@ fun ThanksScreen(onHome: () -> Unit) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             HeroIcon(Icons.Outlined.Favorite, c.accentSoft, c.accent)
             T("Thank you!", CbType.DisplayL)
-            T("Your rating helps the canteen cook better. You got +10 bonus points.", CbType.Body, c.textSecondary, align = TextAlign.Center)
+            T("Your rating helps the café cook better. You got +10 bonus points.", CbType.Body, c.textSecondary, align = TextAlign.Center)
         }
     }
 }
@@ -345,7 +345,7 @@ fun AlertsScreen(vm: AppViewModel) {
     val c = cb()
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(1500); vm.markAlertsRead() }
     Screen("Alerts") {
-        if (vm.alerts.isEmpty()) EmptyState(Icons.Outlined.NotificationsNone, "No alerts yet", "Order updates and canteen news will appear here.")
+        if (vm.alerts.isEmpty()) EmptyState(Icons.Outlined.NotificationsNone, "No alerts yet", "Order updates and café news will appear here.")
         else ListGroup {
             vm.alerts.forEachIndexed { i, a ->
                 val icon = when (a.kind) { AlertKind.ORDER -> Icons.Outlined.Restaurant; AlertKind.PROMO -> Icons.Outlined.Campaign; AlertKind.GROUP -> Icons.Outlined.Groups; AlertKind.INFO -> Icons.Outlined.Info }

@@ -122,7 +122,7 @@ fun SplashScreen(vm: AppViewModel, go: (String) -> Unit) {
         }
         Spacer(Modifier.height(18.dp))
         T("CampusBite", CbType.DisplayL, Color.White)
-        T("Skip the canteen queue", CbType.Body, Color(0xFFFFF2D4))
+        T("Skip the queue", CbType.Body, Color(0xFFFFF2D4))
     }
 }
 
@@ -132,7 +132,7 @@ private data class OnbPage(val img: Int, val title: String, val body: String)
 fun OnboardingScreen(vm: AppViewModel, done: () -> Unit) {
     val c = cb()
     val pages = listOf(
-        OnbPage(R.drawable.img_canteen, "Every canteen of your university", "See menus, prices and waiting time of all campus canteens in one app."),
+        OnbPage(R.drawable.img_plov, "Cafés near your university", "Menus, prices and waiting time of cafés and restaurants in Almaty and Astana in one app."),
         OnbPage(R.drawable.img_plov, "Order before the break, skip the queue", "Choose a pickup time. Your meal is hot and waiting at the counter."),
         OnbPage(R.drawable.img_medovik, "Show the QR code, take your food", "No cash, no lines. Eat with friends and split the bill in one tap."),
     )
@@ -218,7 +218,7 @@ fun UniversityDetails(vm: AppViewModel, id: String, onBack: () -> Unit, onChoose
                 Row { T(u.city, CbType.BodyS, Color.White); T(" · ", CbType.BodyS, Color.White); T(u.students, CbType.BodyS, Color.White) }
             }
         }
-        T("Canteens on campus", CbType.Title)
+        T("Cafés near campus", CbType.Title)
         ListGroup {
             cs.forEachIndexed { i, ct ->
                 RowItem(ct.name, "${ct.place} · ★ ${ct.rating} · until ${ct.openUntil}",

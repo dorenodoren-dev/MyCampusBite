@@ -138,7 +138,7 @@ fun GroupSetupScreen(vm: AppViewModel, onBack: () -> Unit, onCreated: () -> Unit
     }) {
         T("Group name", CbType.Title)
         CbField(name, { if (it.length <= 30) name = it }, "e.g. IT1-2412 lunch")
-        T("Canteen", CbType.Title)
+        T("Café", CbType.Title)
         ListGroup {
             RowItem("${ct.name}, ${ct.counter}", "${ct.place} · ★ ${ct.rating}", leading = { FoodImage(ct.cover, Modifier.size(44.dp), 12.dp) }, onClick = { pickCanteen = !pickCanteen })
             if (pickCanteen) vm.canteens.filter { it.id != canteenId }.forEach { o ->
@@ -422,7 +422,7 @@ fun JoinGroupScreen(vm: AppViewModel, onBack: () -> Unit, onJoined: () -> Unit) 
             T("Aidar invited you to “IT1-2412 lunch”", CbType.DisplayS, align = TextAlign.Center)
         }
         CbCard(spacing = 10.dp) {
-            KV("Canteen", "${ct.name}, ${ct.counter}")
+            KV("Café", "${ct.name}, ${ct.counter}")
             KV("Pickup", "Today, $slot")
             KV("Add your meal until", closes)
             KV("Payment", "You pay for your meal")
