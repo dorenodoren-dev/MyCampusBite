@@ -203,6 +203,51 @@ object Catalog {
             MealTpl("brownie", "Chocolate brownie", "With ice cream", 1500, 410, "Desserts", R.drawable.img_brownie, veg = true),
             MealTpl("syrniki", "Syrniki", "Sour cream, jam", 2300, 520, "Desserts", R.drawable.img_syrniki, veg = true),
         )),
+        // ---------- Astana restaurants near Nazarbayev University (delivery, demo menus) ----------
+        Pair(Canteen("astana-uchquduq", "astana", "Uchquduq", "Mangilik El Ave 52A", 4.9, 30, "23:00", "", R.drawable.img_plov, emptyList(), "12:00", true, "Uzbek", 490, "25–35 min"), listOf(
+            MealTpl("plov", "Tashkent plov", "Rice, beef, yellow carrot, quail egg", 2900, 950, "Main dishes", R.drawable.img_plov, popular = 240),
+            MealTpl("lagman", "Lagman", "Hand-pulled noodles, beef, vegetables", 2600, 720, "Main dishes", R.drawable.img_lagman, spicy = true),
+            MealTpl("manty", "Manty, 4 pieces", "Steamed dumplings with lamb", 2400, 640, "Main dishes", R.drawable.img_manty),
+            MealTpl("shashlik", "Lamb shashlik", "2 skewers, onion, sauce", 3400, 700, "Grill", R.drawable.img_shashlik),
+            MealTpl("samsa", "Tandoor samsa", "Beef and onion", 950, 360, "Bakery", R.drawable.img_samsa),
+            MealTpl("achichuk", "Achichuk salad", "Tomato, onion, pepper", 1000, 70, "Salads", R.drawable.img_achichuk, veg = true),
+            MealTpl("tea", "Green tea, pot", "0.8 l", 900, 5, "Drinks", R.drawable.img_tea, veg = true),
+        )),
+        Pair(Canteen("astana-kishlak", "astana", "Kishlak", "Kabanbay Batyr Ave 19/1", 4.9, 35, "23:00", "", R.drawable.img_shashlik, emptyList(), "11:30", true, "Central Asian", 590, "30–40 min"), listOf(
+            MealTpl("shashlik", "Beef shashlik", "2 skewers, onion", 3200, 640, "Grill", R.drawable.img_shashlik, popular = 190),
+            MealTpl("beshbarmak", "Beshbarmak", "Horse meat and beef, flat noodles, broth", 4400, 980, "Main dishes", R.drawable.img_beshbarmak),
+            MealTpl("plov", "Wedding plov", "Rice, beef, raisins, chickpeas", 2800, 900, "Main dishes", R.drawable.img_plov),
+            MealTpl("shorpa", "Shorpa", "Lamb broth with potato", 2400, 420, "Soups", R.drawable.img_shorpa),
+            MealTpl("baursak", "Baursak", "With honey and butter", 900, 390, "Bakery", R.drawable.img_baursak, veg = true),
+            MealTpl("chakchak", "Chak-chak", "Fried dough with honey", 1300, 480, "Desserts", R.drawable.img_chakchak, veg = true),
+        )),
+        Pair(Canteen("astana-bao", "astana", "Bao Noodles & Sushi Bar", "Kabanbay Batyr Ave 62", 4.4, 20, "22:00", "", R.drawable.img_lagman, emptyList(), "10:00", true, "Asian", 390, "15–25 min"), listOf(
+            MealTpl("noodles", "Wok noodles with beef", "Wheat noodles, beef, vegetables, soy sauce", 2600, 690, "Noodles", R.drawable.img_lagman, spicy = true, popular = 170),
+            MealTpl("gyoza", "Gyoza, 6 pieces", "Pan-fried dumplings with chicken", 2200, 480, "Noodles", R.drawable.img_manty),
+            MealTpl("salad", "Asian salad", "Cucumber, sesame, soy dressing", 1600, 160, "Salads", R.drawable.img_salad, veg = true),
+            MealTpl("lemonade", "Ginger lemonade", "0.5 l", 1300, 120, "Drinks", R.drawable.img_lemonade, veg = true),
+            MealTpl("cheesecake", "Matcha cheesecake", "With berry sauce", 2000, 450, "Desserts", R.drawable.img_cheesecake, veg = true),
+        )),
+        Pair(Canteen("astana-linebrew", "astana", "Line Brew", "Mangilik El Ave C2.4", 4.8, 40, "00:00", "", R.drawable.img_doner_plate, emptyList(), "12:00", true, "Grill", 790, "35–45 min"), listOf(
+            MealTpl("shashlik", "Grilled beef skewers", "With onion and sauce", 3900, 700, "Grill", R.drawable.img_shashlik, popular = 120),
+            MealTpl("donerplate", "Chicken grill plate", "Chicken, salad, sauce", 3500, 820, "Grill", R.drawable.img_doner_plate),
+            MealTpl("fries", "Fries", "Crispy, with salt", 1200, 410, "Sides", R.drawable.img_fries, veg = true),
+            MealTpl("greek", "Greek salad", "Feta, olives, vegetables", 2600, 260, "Salads", R.drawable.img_salad, veg = true),
+            MealTpl("lemonade", "Lemonade", "Lemon and mint, 0.5 l", 1400, 120, "Drinks", R.drawable.img_lemonade, veg = true),
+        )),
+        Pair(Canteen("astana-coffeeboom", "astana", "Coffee Boom", "Mangilik El Ave 47P", 4.8, 20, "23:00", "", R.drawable.img_cappuccino, emptyList(), "08:00", true, "Coffee & desserts", 390, "15–25 min"), listOf(
+            MealTpl("latte", "Latte", "0.4 l, any milk", 1500, 180, "Coffee", R.drawable.img_latte, veg = true, popular = 230, addons = listOf(shot, syrup)),
+            MealTpl("cappuccino", "Cappuccino", "0.3 l", 1400, 120, "Coffee", R.drawable.img_cappuccino, veg = true),
+            MealTpl("croissant", "Croissant", "Butter croissant", 1100, 280, "Bakery", R.drawable.img_croissant, veg = true),
+            MealTpl("syrniki", "Syrniki", "Sour cream, jam", 2300, 520, "Desserts", R.drawable.img_syrniki, veg = true),
+            MealTpl("brownie", "Chocolate brownie", "With ice cream", 1500, 410, "Desserts", R.drawable.img_brownie, veg = true),
+        )),
+        Pair(Canteen("astana-discovery", "astana", "Discovery Coffee", "Mangilik El Ave 51/2", 4.9, 20, "00:00", "", R.drawable.img_latte, emptyList(), "08:00", true, "Coffee & desserts", 390, "15–25 min"), listOf(
+            MealTpl("americano", "Americano", "0.3 l", 1000, 10, "Coffee", R.drawable.img_americano, veg = true, popular = 110),
+            MealTpl("latte", "Latte", "0.3 l", 1400, 150, "Coffee", R.drawable.img_latte, veg = true),
+            MealTpl("medovik", "Medovik", "Honey layer cake", 1600, 420, "Desserts", R.drawable.img_medovik, veg = true),
+            MealTpl("napoleon", "Napoleon", "Puff pastry, vanilla cream", 1600, 460, "Desserts", R.drawable.img_napoleon, veg = true),
+        )),
     )
 
     private data class CanteenTpl(val key: String, val name: String, val place: String, val rating: Double, val min: Int, val until: String, val counter: String, val cover: Int, val menu: List<MealTpl>)
@@ -215,8 +260,9 @@ object Catalog {
             CanteenTpl("marmaris", "Marmaris", "Bostandyk district, Almaty", 4.7, 15, "23:00", "pickup counter", R.drawable.img_doner_plate, grillMenu),
         ),
         "nu" to listOf(
-            CanteenTpl("kishlak", "Kishlak", "Kabanbay Batyr Ave, Astana", 4.9, 15, "23:00", "pickup counter", R.drawable.img_plov, kitchenMenu),
-            CanteenTpl("coffeeboom", "Coffee Boom", "Yesil district, Astana", 4.5, 8, "22:00", "pickup counter", R.drawable.img_cappuccino, cafeMenu),
+            CanteenTpl("kishlak", "Kishlak", "Kabanbay Batyr Ave 19/1", 4.9, 15, "23:00", "pickup counter", R.drawable.img_plov, kitchenMenu),
+            CanteenTpl("coffeeboom", "Coffee Boom", "Mangilik El Ave 47P", 4.8, 8, "23:00", "pickup counter", R.drawable.img_cappuccino, cafeMenu),
+            CanteenTpl("linebrew", "Line Brew", "Mangilik El Ave C2.4", 4.8, 20, "23:00", "pickup counter", R.drawable.img_doner_plate, grillMenu),
         ),
         "sdu" to listOf(
             CanteenTpl("qaganat", "Qaganat", "Nauryzbay district, Almaty", 4.6, 15, "23:00", "pickup counter", R.drawable.img_lagman, kitchenMenu),
@@ -279,5 +325,9 @@ object Catalog {
     fun meal(id: String) = meals.firstOrNull { it.id == id }
     fun canteensOf(uni: String) = canteens.filter { it.universityId == uni }
     val restaurants get() = canteens.filter { it.restaurant }
+    /** Restaurants of the university's city: Astana for NU, Almaty for the others. */
+    fun cityKey(uni: String) = if (university(uni).city == "Astana") "astana" else "almaty"
+    fun cityName(uni: String) = if (cityKey(uni) == "astana") "Astana" else "Almaty"
+    fun restaurantsFor(uni: String) = canteens.filter { it.restaurant && it.universityId == cityKey(uni) }
     fun mealsOf(canteenId: String) = meals.filter { it.canteenId == canteenId }
 }

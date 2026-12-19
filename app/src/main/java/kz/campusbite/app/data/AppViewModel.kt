@@ -193,7 +193,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var paymentId by mutableStateOf("kaspi")
     var useBonus by mutableStateOf(false)
     var table by mutableStateOf<String?>(null)
-    var address by mutableStateOf(prefs.getString("address", "Al-Farabi ave 71, KazNU dorm 7") ?: "")
+    private val defaultAddress = mapOf("kaznu" to "Al-Farabi ave 71, KazNU dorm 7", "nu" to "Kabanbay Batyr ave 53, NU campus", "sdu" to "Abylai Khan st 1/1, SDU campus", "iitu" to "Manas st 34/1, IITU")
+    var address by mutableStateOf(prefs.getString("address", defaultAddress[universityId] ?: "Al-Farabi ave 71, KazNU dorm 7") ?: "")
     var courierNote by mutableStateOf("")
     fun saveAddress(a: String) { address = a; prefs.edit().putString("address", a).apply() }
     val cartIsDelivery: Boolean get() = Catalog.canteen(cartCanteenId ?: "")?.restaurant == true
@@ -244,6 +245,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun selectUniversity(id: String) {
         if (id != universityId) { cart.clear(); cartCanteenId = null; promo = null }
         universityId = id; prefs.edit().putString("uni", id).apply(); seedOrdersIfEmpty(force = true)
+        // a default address follows the university; an address the user typed stays
+        if (address.isBlank() || address in defaultAddress.values) defaultAddress[id]?.let { saveAddress(it) }
     }
     fun requestCode(mail: String): String {
         email = mail.trim()

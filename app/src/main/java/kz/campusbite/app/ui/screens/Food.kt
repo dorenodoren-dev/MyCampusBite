@@ -315,9 +315,9 @@ fun HomeScreen(
                 }
             }
 
-            SectionHeader("Restaurants in Almaty", "See all", onRestaurants)
+            SectionHeader(if (Catalog.cityKey(vm.universityId) == "astana") "Restaurants in Astana" else "Restaurants in Almaty", "See all", onRestaurants)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Catalog.restaurants.forEach { r -> RestaurantCard(r, Modifier.width(240.dp)) { onCanteen(r.id) } }
+                Catalog.restaurantsFor(vm.universityId).forEach { r -> RestaurantCard(r, Modifier.width(240.dp)) { onCanteen(r.id) } }
             }
 
             SectionHeader("Popular today", "Saved", onFavourites)
@@ -378,9 +378,9 @@ fun RestaurantCard(r: kz.campusbite.app.data.Canteen, modifier: Modifier = Modif
 fun RestaurantsScreen(vm: AppViewModel, onBack: () -> Unit, onOpen: (String) -> Unit) {
     val c = cb()
     var cuisine by rememberSaveable { mutableStateOf("All cuisines") }
-    val all = Catalog.restaurants
+    val all = Catalog.restaurantsFor(vm.universityId)
     val shown = if (cuisine == "All cuisines") all else all.filter { it.cuisine == cuisine }
-    Screen("Restaurants in Almaty", onBack) {
+    Screen(if (Catalog.cityKey(vm.universityId) == "astana") "Restaurants in Astana" else "Restaurants in Almaty", onBack) {
         T("Delivery to {0}".replace("{0}", vm.address), CbType.BodyS, c.textSecondary)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (listOf("All cuisines") + all.map { it.cuisine }.distinct()).forEach { k -> Pill(k, cuisine == k, { cuisine = k }) }
@@ -509,7 +509,7 @@ fun MenuScreen(vm: AppViewModel, canteenId: String, onBack: () -> Unit, onMeal: 
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     T(ct.name, CbType.DisplayS)
-                    if (ct.restaurant) Row { T(ct.cuisine, CbType.BodyS, c.textSecondary); T(" · ${ct.place}, Almaty", CbType.BodyS, c.textSecondary) }
+                    if (ct.restaurant) Row { T(ct.cuisine, CbType.BodyS, c.textSecondary); T(" · ", CbType.BodyS, c.textSecondary); T(ct.place, CbType.BodyS, c.textSecondary) }
                     else T(ct.place, CbType.BodyS, c.textSecondary)
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
